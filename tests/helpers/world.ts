@@ -41,7 +41,7 @@ export function addBuilt(game: Game, kind: BuildingKind, x: number, y: number, v
 
 export function addForest(game: Game, x: number, y: number, variant = 0): Forest {
   const state = game.state;
-  const f: Forest = { id: state.nextId++, variant, x, y, wood: FORESTS[variant]!.wood, regrow: 0, choppers: 0, resting: false, skipUntil: 0 };
+  const f: Forest = { id: state.nextId++, variant, x, y, wood: FORESTS[variant]!.wood, regrow: 0, choppers: 0, resting: false };
   state.forests.push(f);
   game.grid.rebuild(state);
   return f;

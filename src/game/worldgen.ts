@@ -107,7 +107,7 @@ export function generateWorld(seed: number, shapes: SceneryShapes): GameState {
     const fx = Math.round(x - def.w / 2);
     const fy = Math.round(y - def.h / 2);
     if (!rectFree(fx, fy, def.w, def.h)) return false;
-    state.forests.push({ id: state.nextId++, variant, x: fx, y: fy, wood: def.wood, regrow: 0, choppers: 0, resting: false, skipUntil: 0 });
+    state.forests.push({ id: state.nextId++, variant, x: fx, y: fy, wood: def.wood, regrow: 0, choppers: 0, resting: false });
     claimRect(fx, fy, def.w, def.h, 1);
     return true;
   };

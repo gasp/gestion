@@ -9,6 +9,7 @@ import type { Camera } from './camera';
 import { FieldLooks } from './fields';
 import { PALETTE, rgb } from './palette';
 import { context, newCanvas, type Sprite, type SpriteSet } from './sprites';
+import { spriteOrigin, stripsFor, type Strip } from './strips';
 
 export type Selection = { type: 'building'; id: number } | { type: 'forest'; id: number } | null;
 
@@ -25,15 +26,6 @@ export interface Overlay {
   ghost: Ghost | null;
   /** Paints every footprint over its sprite, to check a new sprite's anchor (`?debug`). */
   debug: boolean;
-}
-
-/** A vertical slice of a standing sprite, one lattice column wide, with its own painter's depth. */
-interface Strip {
-  /** Left edge inside the sprite, and in the world. */
-  sx: number;
-  wx: number;
-  width: number;
-  depth: number;
 }
 
 /** Something that stands on the ground and can hide a villager: a building or a forest. */
@@ -196,13 +188,18 @@ export class Renderer {
     const ghost = overlay.ghost;
     if (ghost) {
       const r = buildingRect(ghost);
-      for (let y = r.y; y < r.y + r.h; y++) {
-        for (let x = r.x; x < r.x + r.w; x++) {
-          this.fillTile(x, y, game.grid.isBuildable(x, y) ? 'rgba(255, 255, 255, 0.6)' : 'rgba(237, 28, 36, 0.75)');
-        }
-      }
+      this.ghostTiles(game, r, true);
       if (BUILDINGS[ghost.kind].radius > 0) this.ring(r, BUILDINGS[ghost.kind].radius);
       if (ghost.kind === 'champ') this.farmRings(game);
+    }
+  }
+
+  /** The tiles under the building being placed: the free ones in white, the taken ones in red. */
+  private ghostTiles(game: Game, r: Rect, free: boolean): void {
+    for (let y = r.y; y < r.y + r.h; y++) {
+      for (let x = r.x; x < r.x + r.w; x++) {
+        if (game.grid.isBuildable(x, y) === free) this.fillTile(x, y, free ? 'rgba(255, 255, 255, 0.6)' : 'rgba(237, 28, 36, 0.75)');
+      }
     }
   }
 
@@ -260,19 +257,8 @@ export class Renderer {
 
   private solid(rect: Rect, placement: Placement): Solid {
     const sprite = this.sprites.get(placement.sprite);
-    const x1 = rect.x + rect.w;
-    const y1 = rect.y + rect.h;
-    const wx = worldX(x1, y1) - placement.ax;
-    const wy = worldY(x1, y1) - placement.ay;
-    const strips: Strip[] = [];
-    const first = Math.floor((wx - ORIGIN_X) / TILE_HW);
-    const last = Math.floor((wx + sprite.width - 1 - ORIGIN_X) / TILE_HW);
-    for (let column = first; column <= last; column++) {
-      const left = Math.max(wx, ORIGIN_X + column * TILE_HW);
-      const right = Math.min(wx + sprite.width, ORIGIN_X + (column + 1) * TILE_HW);
-      strips.push({ sx: left - wx, wx: left, width: right - left, depth: frontDepth(x1, y1, column + 0.5) });
-    }
-    return { rect, wx, wy, width: sprite.width, height: sprite.height, strips, image: null, top: 0 };
+    const { wx, wy } = spriteOrigin(rect, placement);
+    return { rect, wx, wy, width: sprite.width, height: sprite.height, strips: stripsFor(rect, placement, sprite.width), image: null, top: 0 };
   }
 
   private buildingImage(game: Game, b: Building, solid: Solid, seconds: number): void {
@@ -389,6 +375,8 @@ export class Renderer {
     if (ghost) {
       const v = variantOf(ghost);
       const r = buildingRect(ghost);
+      // What blocks the way is usually a building: the red tiles go over it, or they would not show.
+      this.ghostTiles(game, r, false);
       ctx.globalAlpha = ghost.ok ? 0.8 : 0.45;
       ctx.drawImage(this.sprites.get(v.sprite).image, worldX(r.x + r.w, r.y + r.h) - v.ax, worldY(r.x + r.w, r.y + r.h) - v.ay);
       ctx.globalAlpha = 1;

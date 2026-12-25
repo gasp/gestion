@@ -43,8 +43,8 @@ npm run preview    # sert dist/
 ```
 
 Quelques paramètres d'URL aident à travailler : `?seed=7` choisit la carte, `?demo=300`
-laisse un joueur automatique bâtir pendant 300 secondes de jeu, `?debug` peint l'emprise au
-sol de chaque bâtiment. La capture ci-dessus vient de `?demo=505&seed=21&zoom=3&at=640,400`.
+laisse un joueur automatique bâtir pendant 300 secondes de jeu (dans les deux cas la partie
+sauvegardée n'est ni lue ni remplacée), `?debug` peint l'emprise au sol de chaque bâtiment. La capture ci-dessus vient de `?demo=505&seed=21&zoom=3&at=640,400`.
 
 ## Une seule échelle
 

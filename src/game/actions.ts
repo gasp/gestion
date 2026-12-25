@@ -1,10 +1,10 @@
 import { BALANCE } from './balance';
 import { BUILDINGS, buildingRect } from './defs';
-import { findBuilding, population, type Game } from './game';
+import { findBuilding, landChanged, population, type Game } from './game';
 import type { Building, BuildingKind, GameState } from './types';
 
 /** Why a building cannot be laid out, most fundamental reason first. */
-export type PlacementError = 'over' | 'locked' | 'unique' | 'wood' | 'ground';
+export type PlacementError = 'over' | 'locked' | 'unique' | 'wood' | 'ground' | 'unreachable';
 
 export function isUnlocked(state: GameState, kind: BuildingKind): boolean {
   return population(state) >= BUILDINGS[kind].minPop;
@@ -23,7 +23,10 @@ export function buildError(state: GameState, kind: BuildingKind): PlacementError
 export function placementError(game: Game, kind: BuildingKind, variant: number, x: number, y: number): PlacementError | null {
   const error = buildError(game.state, kind);
   if (error) return error;
-  return game.grid.isRectBuildable(buildingRect({ kind, variant, x, y })) ? null : 'ground';
+  const rect = buildingRect({ kind, variant, x, y });
+  if (!game.grid.isRectBuildable(rect)) return 'ground';
+  // Free ground that no walk leads to (a pocket behind scenery or houses): nobody could come and build.
+  return game.grid.isReachable(rect) ? null : 'unreachable';
 }
 
 /** Lays out a construction site and pays for it. Returns the site, or why it was refused. */
@@ -47,8 +50,7 @@ export function placeBuilding(game: Game, kind: BuildingKind, variant: number, x
     harvester: 0,
   };
   state.buildings.push(site);
-  game.grid.rebuild(state);
-  game.jobsDirty = true;
+  landChanged(game);
   return site;
 }
 
@@ -68,8 +70,7 @@ export function demolish(game: Game, id: number): boolean {
   if (!b || !canDemolish(b) || state.status === 'lost') return false;
   state.stock.wood += refundOf(b);
   state.buildings.splice(state.buildings.indexOf(b), 1);
-  game.grid.rebuild(state);
-  game.jobsDirty = true;
+  landChanged(game);
   return true;
 }
 

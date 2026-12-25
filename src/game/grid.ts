@@ -18,6 +18,12 @@ export class Grid {
    * be joined by a walk exactly when they share a region, so an impossible path costs nothing to refuse.
    */
   readonly region = new Int32Array(GRID_N * GRID_N);
+  /**
+   * The largest region: the open country. The village lives there. A pocket walled off from it (by
+   * buildings, or by scenery against the map's edge) can be neither reached nor left, so nothing is
+   * built in one and no villager is left in one.
+   */
+  mainRegion = -1;
   /** Bumped on every rebuild. */
   version = 0;
   private readonly stack = new Int32Array(GRID_N * GRID_N);
@@ -68,11 +74,19 @@ export class Grid {
     return true;
   }
 
-  /** Walkable tiles sharing an edge with the rectangle: where villagers stand to work on it. */
+  /** True for a tile of the open country (walkable, and connected to the rest of the village). */
+  isOpen(x: number, y: number): boolean {
+    return this.inGrid(x, y) && this.region[y * GRID_N + x] === this.mainRegion;
+  }
+
+  /**
+   * Tiles of the open country sharing an edge with the rectangle: where villagers stand to work on
+   * it. Empty when no walk leads to the rectangle.
+   */
   ring(r: Rect): number[] {
     const out: number[] = [];
     const push = (x: number, y: number): void => {
-      if (this.isWalkable(x, y)) out.push(y * GRID_N + x);
+      if (this.isOpen(x, y)) out.push(y * GRID_N + x);
     };
     for (let x = r.x; x < r.x + r.w; x++) {
       push(x, r.y - 1);
@@ -85,22 +99,35 @@ export class Grid {
     return out;
   }
 
-  /** Closest walkable tile to (x, y), searched in growing squares; -1 when there is none nearby. */
-  nearestWalkable(x: number, y: number, maxRadius = 24): number {
-    if (this.isWalkable(x, y)) return y * GRID_N + x;
-    for (let r = 1; r <= maxRadius; r++) {
+  /** True when a villager can walk up to the rectangle. */
+  isReachable(r: Rect): boolean {
+    for (let x = r.x; x < r.x + r.w; x++) if (this.isOpen(x, r.y - 1) || this.isOpen(x, r.y + r.h)) return true;
+    for (let y = r.y; y < r.y + r.h; y++) if (this.isOpen(r.x - 1, y) || this.isOpen(r.x + r.w, y)) return true;
+    return false;
+  }
+
+  /** Closest tile of the open country to (x, y), searched in growing squares; -1 when the map has none. */
+  nearestOpen(x: number, y: number): number {
+    if (this.isOpen(x, y)) return y * GRID_N + x;
+    for (let r = 1; r < GRID_N; r++) {
       let best = -1;
       let bestD = Infinity;
-      for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-          if (!this.isWalkable(x + dx, y + dy)) continue;
-          const d = dx * dx + dy * dy;
-          if (d < bestD) {
-            bestD = d;
-            best = (y + dy) * GRID_N + (x + dx);
-          }
+      const consider = (dx: number, dy: number): void => {
+        if (!this.isOpen(x + dx, y + dy)) return;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) {
+          bestD = d;
+          best = (y + dy) * GRID_N + (x + dx);
         }
+      };
+      // The four sides of the square of half-width r, each corner once.
+      for (let i = -r; i <= r; i++) {
+        consider(i, -r);
+        consider(i, r);
+      }
+      for (let i = -r + 1; i < r; i++) {
+        consider(-r, i);
+        consider(r, i);
       }
       if (best >= 0) return best;
     }
@@ -139,20 +166,28 @@ export class Grid {
   private labelRegions(): void {
     const { cells, region, stack } = this;
     region.fill(-1);
+    this.mainRegion = -1;
     let label = 0;
+    let largest = 0;
     for (let seed = 0; seed < cells.length; seed++) {
       if (region[seed] !== -1 || (cells[seed]! & NO_WALK) !== 0) continue;
       let top = 0;
+      let size = 0;
       stack[top++] = seed;
       region[seed] = label;
       while (top > 0) {
         const tile = stack[--top]!;
+        size++;
         const x = tile % GRID_N;
         // Left and right neighbours must stay on the same row; up and down are bounds-checked by index.
         if (x > 0) top = this.visit(tile - 1, label, top);
         if (x < GRID_N - 1) top = this.visit(tile + 1, label, top);
         if (tile >= GRID_N) top = this.visit(tile - GRID_N, label, top);
         if (tile < cells.length - GRID_N) top = this.visit(tile + GRID_N, label, top);
+      }
+      if (size > largest) {
+        largest = size;
+        this.mainRegion = label;
       }
       label++;
     }

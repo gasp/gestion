@@ -11,10 +11,8 @@ export interface Issue {
 /** What is wrong with a building, in the player's words; null when all is well. */
 export function buildingIssue(game: Game, b: Building): Issue | null {
   const state = game.state;
-  if (!b.built) {
-    if (game.grid.ring(buildingRect(b)).length === 0) return { text: 'Chantier inaccessible : dégagez un passage.', urgent: true };
-    return null;
-  }
+  if (!game.grid.isReachable(buildingRect(b))) return { text: 'Inaccessible : aucun passage n’y mène. Dégagez-en un.', urgent: true };
+  if (!b.built) return null;
   if (b.kind === 'scierie') {
     const forests = forestsInRange(state, b);
     if (forests.length === 0) return { text: 'Aucune forêt à portée.', urgent: true };

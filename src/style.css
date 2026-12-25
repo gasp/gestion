@@ -383,13 +383,13 @@ button:focus-visible {
   text-align: center;
 }
 
+/* No clipping here: the church is taller than the bar and its spire is meant to stand out of it. */
 .buildbar {
   display: flex;
   align-items: flex-end;
   gap: 2px;
   max-width: 100%;
   padding: 0 6px 5px;
-  overflow-x: auto;
 }
 
 .build {
@@ -605,11 +605,13 @@ button:focus-visible {
     bottom: 64px;
   }
 
+  /* The bar scrolls sideways, which clips: its thumbnails are shown at half size and all fit inside. */
   .buildbar {
     justify-content: flex-start;
+    overflow-x: auto;
   }
 
   .thumb {
-    height: 62px;
+    height: 60px;
   }
 }

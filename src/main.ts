@@ -50,8 +50,10 @@ class App {
   private ticks = 0;
   private lastFrame = performance.now();
   private lastSave = performance.now();
-  /** The bot plays instead of the player (?demo): nothing is saved. */
+  /** The bot plays instead of the player (?demo). */
   private readonly demo: boolean;
+  /** A map asked for in the URL (?seed, ?demo) is a try-out: the saved game is neither read nor replaced. */
+  private readonly scratch: boolean;
   private readonly debug: boolean;
 
   constructor(
@@ -62,10 +64,11 @@ class App {
   ) {
     const params = new URLSearchParams(location.search);
     this.demo = params.has('demo');
+    this.scratch = this.demo || params.has('seed');
     this.debug = params.has('debug');
     const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
 
-    const saved = this.demo || params.has('seed') ? null : this.load();
+    const saved = this.scratch ? null : this.load();
     this.game = saved ?? newGame(seed, shapes);
     this.renderer = new Renderer(canvas, sprites);
     this.renderer.setGame(this.game);
@@ -121,7 +124,7 @@ class App {
   }
 
   private save(): void {
-    if (this.demo) return;
+    if (this.scratch) return;
     try {
       localStorage.setItem(SAVE_KEY, serialize(this.game.state));
     } catch {
@@ -213,7 +216,9 @@ class App {
     }
     const result = placeBuilding(this.game, ghost.kind, ghost.variant, ghost.x, ghost.y);
     if (typeof result !== 'object') {
-      this.hud.toast(result === 'ground' ? 'Impossible de bâtir ici : le terrain est occupé.' : this.refusal(ghost.kind), 'bad');
+      if (result === 'ground') this.hud.toast('Impossible de bâtir ici : le terrain est occupé.', 'bad');
+      else if (result === 'unreachable') this.hud.toast('Impossible de bâtir ici : aucun passage n’y mène.', 'bad');
+      else this.hud.toast(this.refusal(ghost.kind), 'bad');
       return;
     }
     // A sawmill without forest or a field without farm will never work: say so now, not once it is built.
@@ -236,6 +241,11 @@ class App {
     };
 
     canvas.addEventListener('pointerdown', (event) => {
+      if (this.drag) {
+        // A second finger on the map: whatever this gesture becomes, it is not a click.
+        this.drag.moved = true;
+        return;
+      }
       canvas.setPointerCapture(event.pointerId);
       this.pointer = local(event);
       this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
@@ -244,6 +254,11 @@ class App {
       this.pointer = local(event);
       const drag = this.drag;
       if (!drag || drag.id !== event.pointerId) return;
+      if (event.pointerType === 'mouse' && event.buttons === 0) {
+        // The button was released where the page could not see it: the drag is over.
+        this.drag = null;
+        return;
+      }
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
@@ -255,12 +270,15 @@ class App {
     });
     canvas.addEventListener('pointerup', (event) => {
       const drag = this.drag;
+      if (!drag || drag.id !== event.pointerId) return;
       this.drag = null;
-      if (!drag || drag.moved) return;
+      if (drag.moved) return;
       if (event.button === 2) this.cancel();
       else if (event.button === 0) this.click();
     });
-    canvas.addEventListener('pointercancel', () => (this.drag = null));
+    canvas.addEventListener('pointercancel', (event) => {
+      if (this.drag?.id === event.pointerId) this.drag = null;
+    });
     canvas.addEventListener('pointerleave', () => {
       if (!this.drag) this.pointer = null;
     });
@@ -280,7 +298,11 @@ class App {
     );
 
     window.addEventListener('keydown', (event) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) {
+        // macOS sends no key-up for a key released while Cmd is down: forget what was held.
+        this.held.clear();
+        return;
+      }
       // A button reached with Tab keeps Space and Enter for itself.
       if (document.activeElement instanceof HTMLButtonElement && (event.code === 'Space' || event.code === 'Enter')) return;
       if (this.hud.modalOpen) {
@@ -303,7 +325,18 @@ class App {
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     window.addEventListener('blur', () => this.held.clear());
-    window.addEventListener('resize', () => this.resize());
+    // The canvas must hold exactly one value per device pixel, or art pixels would come out uneven.
+    // Where the browser reports the element's size in device pixels, use it: at 125 % or 150 % display
+    // scaling, rounding the CSS size can be one pixel off.
+    const observer = new ResizeObserver((entries) => {
+      const box = entries[0]?.devicePixelContentBoxSize?.[0];
+      this.resize(box?.inlineSize, box?.blockSize);
+    });
+    try {
+      observer.observe(canvas, { box: 'device-pixel-content-box' });
+    } catch {
+      observer.observe(canvas);
+    }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.save();
     });
@@ -315,13 +348,24 @@ class App {
     else this.selection = null;
   }
 
-  private resize(): void {
+  /**
+   * Sizes the canvas to the device pixels it covers. The browser's own measure is exact where rounding
+   * the CSS size is not; it is only trusted when the two agree, since an emulated pixel ratio (device
+   * mode of the developer tools) changes `devicePixelRatio` but not that measure.
+   */
+  private resize(deviceWidth?: number, deviceHeight?: number): void {
     const ratio = window.devicePixelRatio || 1;
-    const width = Math.round(this.canvas.clientWidth * ratio);
-    const height = Math.round(this.canvas.clientHeight * ratio);
-    if (this.canvas.width !== width) this.canvas.width = width;
-    if (this.canvas.height !== height) this.canvas.height = height;
+    const box = this.canvas.getBoundingClientRect();
+    const fit = (measured: number | undefined, css: number): number =>
+      measured !== undefined && Math.abs(measured - css * ratio) < 1 ? measured : Math.round(css * ratio);
+    const width = fit(deviceWidth, box.width);
+    const height = fit(deviceHeight, box.height);
+    if (this.canvas.width === width && this.canvas.height === height) return;
+    this.canvas.width = width;
+    this.canvas.height = height;
     this.camera.resize(width, height, ratio);
+    // Resizing a canvas wipes it, and this runs after the frame was drawn: draw it again at once.
+    this.draw(performance.now());
   }
 
   // --- Frame ---------------------------------------------------------------------------------------
@@ -349,7 +393,7 @@ class App {
     }
     if (panX || panY) this.camera.pan(-panX * elapsed * 900, -panY * elapsed * 900);
 
-    this.renderer.draw(this.game, this.camera, { selection: this.selection, ghost: this.ghost(), debug: this.debug }, now / 1000);
+    this.draw(now);
     this.hud.update({ game: this.game, tool: this.tool?.kind ?? null, selection: this.selection, speed: this.speed });
 
     if (now - this.lastSave > 10000) {
@@ -357,6 +401,10 @@ class App {
       this.save();
     }
     requestAnimationFrame((next) => this.frame(next));
+  }
+
+  private draw(now: number): void {
+    this.renderer.draw(this.game, this.camera, { selection: this.selection, ghost: this.ghost(), debug: this.debug }, now / 1000);
   }
 
   private announce(event: GameEvent): void {

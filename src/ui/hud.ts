@@ -8,7 +8,7 @@ import type { Building, BuildingKind, Forest } from '../game/types';
 import { PALETTE } from '../render/palette';
 import type { Selection } from '../render/renderer';
 import type { SpriteSet } from '../render/sprites';
-import { copyOf, el, icon, setClass, setText, swatch } from './dom';
+import { copyOf, el, icon, pixelSize, setClass, setText, swatch } from './dom';
 
 export interface HudActions {
   pickTool(kind: BuildingKind | null): void;
@@ -28,6 +28,9 @@ export interface HudView {
   selection: Selection;
   speed: number;
 }
+
+/** Same breakpoint as the stylesheet's small-screen rules. */
+const NARROW = window.matchMedia('(max-width: 760px)');
 
 const SPEEDS: { speed: number; label: string; title: string }[] = [
   { speed: 0, label: '❚❚', title: 'Pause (Espace)' },
@@ -85,13 +88,15 @@ export class Hud {
 
   private readonly toasts = el('div', 'toasts');
   private readonly modal = el('div', 'modal');
+  private readonly hud = el('div', 'hud');
+  private readonly thumbs: HTMLCanvasElement[] = [];
 
   constructor(
     root: HTMLElement,
     private readonly sprites: SpriteSet,
     private readonly actions: HudActions,
   ) {
-    const hud = el('div', 'hud');
+    const hud = this.hud;
     const middle = el('div', 'middle');
     middle.append(this.buildGoals(), this.toasts, this.buildInspector());
     hud.append(this.buildTopBar(), middle, this.buildBar());
@@ -99,6 +104,14 @@ export class Hud {
     root.append(hud, this.modal);
     // A button clicked with the mouse must not keep the focus, or Space would press it again instead of pausing.
     hud.addEventListener('pointerup', () => window.setTimeout(() => (document.activeElement as HTMLElement | null)?.blur()));
+    // On a narrow screen the build bar scrolls sideways and its thumbnails are shown smaller.
+    NARROW.addEventListener('change', () => this.sizeThumbs());
+    this.sizeThumbs();
+  }
+
+  /** Every thumbnail at one scale (so the church towers over the cottages), halved on a narrow screen. */
+  private sizeThumbs(): void {
+    for (const canvas of this.thumbs) pixelSize(canvas, NARROW.matches ? 1 : 2);
   }
 
   // --- Construction of the fixed parts ------------------------------------------------------------
@@ -189,7 +202,9 @@ export class Hud {
       const def = BUILDINGS[kind];
       const button = el('button', 'build');
       const thumb = el('span', 'thumb');
-      thumb.append(copyOf(this.sprites.get(def.variants[0]!.sprite).image, 2));
+      const canvas = copyOf(this.sprites.get(def.variants[0]!.sprite).image, 2);
+      this.thumbs.push(canvas);
+      thumb.append(canvas);
       const cost = el('span', 'cost');
       button.append(thumb, el('span', 'name', def.name), cost);
       button.addEventListener('click', () => this.actions.pickTool(kind));
@@ -406,6 +421,7 @@ export class Hud {
   closeModal(): void {
     this.modal.hidden = true;
     this.modal.replaceChildren();
+    this.hud.inert = false;
   }
 
   private openModal(title: string, body: HTMLElement[], buttons: HTMLButtonElement[], low = false): void {
@@ -417,6 +433,8 @@ export class Hud {
     card.append(sign, ...body, row);
     this.modal.replaceChildren(card);
     this.modal.hidden = false;
+    // What lies under a dialog is out of reach of the keyboard as well as of the mouse.
+    this.hud.inert = true;
     buttons[0]?.focus();
   }
 
@@ -452,7 +470,7 @@ export class Hud {
     const keys = el('p', 'keys', 'Glisser : déplacer la carte · Molette : zoom · Espace : pause · R : autre modèle · Échap : annuler');
     const buttons = canResume
       ? [this.button(firstVisit ? 'Reprendre la partie' : 'Continuer', () => this.actions.resume(), true), this.abandonButton()]
-      : [this.button('Fonder le village', () => this.actions.newGame(), true)];
+      : [this.button('Fonder le village', () => this.actions.resume(), true)];
     this.openModal('Perche Pixel', [el('p', 'tagline', 'Cinq colons, une mairie, et tout le Perche autour. Faites-en un village.'), rules, keys], buttons);
   }
 

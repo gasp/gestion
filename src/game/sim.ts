@@ -71,7 +71,9 @@ export function assignJobs(game: Game): void {
   repairReservations(game);
 
   const demand: Job[] = [];
-  const sites = state.buildings.filter((b) => !b.built);
+  // A building no walk leads to asks for nobody: its hands are better used elsewhere.
+  const reachable = (b: Building): boolean => game.grid.isReachable(buildingRect(b));
+  const sites = state.buildings.filter((b) => !b.built && reachable(b));
   let builders = Math.max(1, Math.floor(state.villagers.length * BALANCE.buildersShare));
   for (let round = 0; builders > 0; round++) {
     let asked = false;
@@ -85,7 +87,7 @@ export function assignJobs(game: Game): void {
     if (!asked) break;
   }
   const workplaces = state.buildings
-    .filter((b) => b.built && BUILDINGS[b.kind].slots > 0)
+    .filter((b) => b.built && BUILDINGS[b.kind].slots > 0 && reachable(b))
     .sort((a, b) => Number(b.kind === 'ferme') - Number(a.kind === 'ferme') || a.id - b.id);
   for (let round = 0; ; round++) {
     let asked = false;
@@ -181,9 +183,9 @@ function updateVillager(game: Game, v: Villager): void {
   const grid = game.grid;
   v.working = false;
 
-  // Something was built where the villager stood: step aside.
-  if (!grid.isWalkable(Math.floor(v.x), Math.floor(v.y))) {
-    const exit = grid.nearestWalkable(Math.floor(v.x), Math.floor(v.y));
+  // Built over, or walled into a pocket by new houses: back to the open country, where the village is.
+  if (!grid.isOpen(Math.floor(v.x), Math.floor(v.y))) {
+    const exit = grid.nearestOpen(Math.floor(v.x), Math.floor(v.y));
     if (exit >= 0) {
       v.x = (exit % GRID_N) + 0.5;
       v.y = Math.floor(exit / GRID_N) + 0.5;
@@ -200,13 +202,16 @@ function updateVillager(game: Game, v: Villager): void {
   if (place.kind === 'ferme') return reapFields(game, v, place);
 }
 
-/** A tiny, stable offset per villager so that several of them on one tile do not merge into one. */
-function standX(v: Villager): number {
-  return (((v.id * 37) % 7) - 3) * 0.09;
+/**
+ * A tiny, stable offset per villager so that several of them on one tile do not merge into one. Kept
+ * under a quarter of a tile: whoever stands at the foot of a wall stays clearly in front of it.
+ */
+export function standX(id: number): number {
+  return (((id * 37) % 7) - 3) * 0.08;
 }
 
-function standY(v: Villager): number {
-  return (((v.id * 53) % 7) - 3) * 0.09;
+export function standY(id: number): number {
+  return (((id * 53) % 7) - 3) * 0.08;
 }
 
 type Walk = 'moving' | 'arrived' | 'blocked';
@@ -223,8 +228,8 @@ function walk(game: Game, v: Villager, speed: number): Walk {
       return 'blocked';
     }
     const last = v.pathI === v.path.length - 1;
-    const gx = tx + 0.5 + (last ? standX(v) : 0);
-    const gy = ty + 0.5 + (last ? standY(v) : 0);
+    const gx = tx + 0.5 + (last ? standX(v.id) : 0);
+    const gy = ty + 0.5 + (last ? standY(v.id) : 0);
     const dx = gx - v.x;
     const dy = gy - v.y;
     const distance = Math.hypot(dx, dy);
@@ -344,8 +349,8 @@ function chopWood(game: Game, v: Villager, sawmill: Building): void {
       const r = forestRect(forest);
       const result = travel(game, v, isBeside(v, r), () => game.grid.ring(r));
       if (result === 'unreachable') {
-        forest.skipUntil = state.time + 30;
         dropTask(game, v);
+        v.wait = 3;
       } else if (result === 'arrived') {
         v.step = 2;
         v.timer = BALANCE.chopTime;
@@ -385,10 +390,10 @@ function pickForest(game: Game, sawmill: Building): Forest | undefined {
   let best: Forest | undefined;
   let bestDistance = Infinity;
   for (const f of state.forests) {
-    if (f.wood <= 0 || f.resting || f.choppers >= BALANCE.maxChoppersPerForest || f.skipUntil > state.time) continue;
+    if (f.wood <= 0 || f.resting || f.choppers >= BALANCE.maxChoppersPerForest) continue;
     const r = forestRect(f);
     const d = centreDistance(sawmill, rectCenterX(r), rectCenterY(r));
-    if (d <= radius && d < bestDistance) {
+    if (d <= radius && d < bestDistance && game.grid.isReachable(r)) {
       bestDistance = d;
       best = f;
     }
@@ -470,7 +475,7 @@ function pickField(game: Game, farm: Building): Building | undefined {
     if (b.kind !== 'champ' || !b.built || b.growth < 1 || b.harvester !== 0) continue;
     const r = buildingRect(b);
     const d = centreDistance(farm, rectCenterX(r), rectCenterY(r));
-    if (d <= radius && d < bestDistance) {
+    if (d <= radius && d < bestDistance && game.grid.isReachable(r)) {
       bestDistance = d;
       best = b;
     }
@@ -529,9 +534,11 @@ function welcomeNewcomers(game: Game): void {
   if (state.status === 'lost' || arrivalBlock(state)) return;
   const mairie = state.buildings.find((b) => b.kind === 'mairie');
   if (!mairie) return;
-  const door = game.grid.ring(buildingRect(mairie));
-  if (door.length === 0) return;
-  const tile = door[Math.floor(random(state) * door.length)]!;
+  // At the mairie's door; or, when houses crowd it on every side, as close to it as the open country comes.
+  const home = buildingRect(mairie);
+  const door = game.grid.ring(home);
+  const tile = door.length > 0 ? door[Math.floor(random(state) * door.length)]! : game.grid.nearestOpen(home.x, home.y);
+  if (tile < 0) return;
   state.villagers.push(newVillager(state.nextId++, (tile % GRID_N) + 0.5, Math.floor(tile / GRID_N) + 0.5));
   game.jobsDirty = true;
   game.events.push({ type: 'arrival', population: state.villagers.length });

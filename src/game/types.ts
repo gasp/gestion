@@ -35,8 +35,6 @@ export interface Forest {
   choppers: number;
   /** Clear-cut: woodcutters leave it alone until half of it has grown back. */
   resting: boolean;
-  /** Game time until which woodcutters ignore it (set when no path leads to it). */
-  skipUntil: number;
 }
 
 export interface SceneryItem {

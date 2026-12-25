@@ -45,7 +45,7 @@ export function objectives(state: GameState): Objective[] {
     },
     {
       title: 'Bâtir l’église',
-      hint: `Il faut ${BUILDINGS.eglise.cost} bois. Le clocher fera du hameau un village.`,
+      hint: `Il faut ${BUILDINGS.eglise.cost} bois : une forêt coupée repousse lentement, ouvrez des scieries près d’autres bois.`,
       progress: state.status === 'won' ? '1 / 1' : '0 / 1',
       done: state.status === 'won',
     },

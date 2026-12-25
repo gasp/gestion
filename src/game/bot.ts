@@ -1,4 +1,4 @@
-import { placeBuilding } from './actions';
+import { placeBuilding, placementError } from './actions';
 import { BUILDINGS, buildingRect, forestRect, rectCenterX, rectCenterY } from './defs';
 import { centreDistance, fieldHasFarm, housing, population, type Game } from './game';
 import type { Building, BuildingKind } from './types';
@@ -87,6 +87,7 @@ function place(game: Game, kind: BuildingKind, cx: number, cy: number, maxRadius
         const y = oy + dy;
         if (!game.grid.isRectBuildable({ x: x - 1, y: y - 1, w: w + 2, h: h + 2 })) continue;
         if (needsFarm && !fieldHasFarm(game.state, { kind, variant, x, y })) continue;
+        if (placementError(game, kind, variant, x, y) === 'unreachable') continue;
         return typeof placeBuilding(game, kind, variant, x, y) === 'object';
       }
     }

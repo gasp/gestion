@@ -25,6 +25,19 @@ export function openGame(state: GameState, shapes: SceneryShapes): Game {
   return { state, grid, paths: new PathFinder(grid), shapes, events: [], jobsDirty: true, jobsTimer: 0 };
 }
 
+/**
+ * To call whenever a building is laid out or removed: occupancy and regions are rebuilt, every route
+ * planned on the old map is forgotten (it could now cut the corner of a wall), and jobs are dealt again.
+ */
+export function landChanged(game: Game): void {
+  game.grid.rebuild(game.state);
+  for (const v of game.state.villagers) {
+    v.path = [];
+    v.pathI = 0;
+  }
+  game.jobsDirty = true;
+}
+
 export function findBuilding(state: GameState, id: number): Building | undefined {
   return state.buildings.find((b) => b.id === id);
 }

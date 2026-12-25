@@ -25,7 +25,7 @@ function brokenInvariants(game: Game): string[] {
   must(new Set(state.villagers.map((v) => v.id)).size === state.villagers.length, 'two villagers share an id');
   for (const v of state.villagers) {
     must(Number.isFinite(v.x) && Number.isFinite(v.y), `villager ${v.id} is nowhere`);
-    must(grid.isWalkable(Math.floor(v.x), Math.floor(v.y)), `villager ${v.id} stands on a blocked tile`);
+    must(grid.isOpen(Math.floor(v.x), Math.floor(v.y)), `villager ${v.id} stands on a blocked tile or in a walled-in pocket`);
     must(v.carry >= 0, `villager ${v.id} carries ${v.carry}`);
     if (v.job.kind === 'none') continue;
     const target = v.job.target;
@@ -56,7 +56,7 @@ function brokenInvariants(game: Game): string[] {
   return broken;
 }
 
-test.each([11, 12, 13, 14])('a player clicking at random never corrupts the game (seed %i)', (seed) => {
+test.each([11, 12, 13, 14, 58])('a player clicking at random never corrupts the game (seed %i)', (seed) => {
   const game = newGame(seed, realShapes());
   const state = game.state;
   const dice = { rng: seed * 7919 };
