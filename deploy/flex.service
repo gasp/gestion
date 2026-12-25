@@ -1,5 +1,5 @@
 [Unit]
-Description=Flex Survival — watcher de déploiement continu (Git pull + serveur)
+Description=Perche Pixel — watcher de déploiement continu (Git pull + construction + serveur statique)
 After=network-online.target
 Wants=network-online.target
 
@@ -15,7 +15,7 @@ Environment=POLL_INTERVAL=30
 # Environment=NODE_BIN=/usr/bin/node
 
 ExecStart=/opt/flex-survival/deploy.sh
-# Le watcher gère lui-même le cycle de vie du serveur Node (enfant).
+# Le watcher gère lui-même le cycle de vie du serveur statique (enfant).
 # On ne veut PAS que systemd considère le service actif via le serveur enfant.
 KillMode=mixed
 KillSignal=SIGTERM

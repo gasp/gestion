@@ -1,23 +1,27 @@
 #!/bin/bash
 #
-# Watcher de déploiement continu pour Flex Survival.
+# Watcher de déploiement continu pour Perche Pixel.
 #
 # But : tourner en permanence sur la VM et garder déployée la dernière version
 # de la branche `main` du dépôt Git, SANS chaîne de CD.
 #
+# Le jeu est un site statique : on le construit (`npm run build`) puis on sert
+# le dossier `dist/` avec `vite preview`. Il n'y a plus de serveur de jeu.
+#
 # Principe : toutes les POLL_INTERVAL secondes, on tire `main`. Si le code a
-# changé (le hash du dernier commit déploié diffère), on (ré)installe les
-# dépendances si besoin, on arrête le serveur en cours et on le redémarre.
+# changé (le hash du dernier commit déployé diffère), on (ré)installe les
+# dépendances si besoin, on reconstruit, on arrête le serveur en cours et on le
+# redémarre.
 #
 # À lancer via le service systemd fourni (deploy/flex.service) pour qu'il
-# démarre au boot et soit relancé s'il crash. Le serveur Node tourne comme
+# démarre au boot et soit relancé s'il crash. Le serveur tourne comme
 # processus enfant de ce watcher.
 #
 # Configuration via variables d'environnement (ou éditer les défauts ci-dessous) :
 #   REPO_URL    URL Git du dépôt (HTTPS public). Défaut : dépôt courant détecté.
 #   BRANCH      Branche à suivre. Défaut : main.
 #   APP_DIR     Dossier de travail (checkout). Défaut : /opt/flex-survival/app
-#   PORT         Port d'écoute HTTP+WS. Défaut : 8080.
+#   PORT         Port d'écoute HTTP. Défaut : 8080.
 #   POLL_INTERVAL  Secondes entre deux vérifications Git. Défaut : 30.
 #   NODE_BIN     Binaire node. Défaut : node (ou détecté).
 #
@@ -57,7 +61,10 @@ DEPLOYED_REF_FILE="$APP_DIR/.deployed-ref"
 # PID du serveur en cours (enfant de ce watcher).
 SERVER_PID=""
 
-# --- Gestion du serveur Node -----------------------------------------------
+# Motif qui désigne le serveur statique dans la table des processus.
+SERVER_PATTERN="vite.js preview"
+
+# --- Gestion du serveur statique -------------------------------------------
 start_server() {
   # Sécurité : si le port est encore occupé (ancien serveur orphelin qui
   # n'est pas dans la table de processus du motif pkill, ou TIME_WAIT
@@ -68,8 +75,8 @@ start_server() {
     sleep 0.5
   fi
   log "Démarrage du serveur sur le port $PORT..."
-  cd "$APP_DIR/server"
-  PORT="$PORT" setsid "$NODE_BIN" index.js >>"$APP_DIR/server.log" 2>&1 &
+  cd "$APP_DIR"
+  setsid "$NODE_BIN" node_modules/vite/bin/vite.js preview --host 0.0.0.0 --port "$PORT" --strictPort >>"$APP_DIR/server.log" 2>&1 &
   SERVER_PID=$!
   disown "$SERVER_PID" 2>/dev/null || true
   log "Serveur démarré (pid $SERVER_PID). Logs : $APP_DIR/server.log"
@@ -88,11 +95,11 @@ stop_server() {
       log "Serveur encore vivant, kill -9."
       kill -KILL "$SERVER_PID" 2>/dev/null || true
       # Tue aussi d'éventuels processus orphelins sur le port.
-      pkill -KILL -f "index.js" 2>/dev/null || true
+      pkill -KILL -f "$SERVER_PATTERN" 2>/dev/null || true
     fi
   else
     # Au cas où un serveur d'un précédent watcher tourne encore sur le port.
-    pkill -KILL -f "node.*index.js" 2>/dev/null || true
+    pkill -KILL -f "$SERVER_PATTERN" 2>/dev/null || true
   fi
   SERVER_PID=""
 }
@@ -119,14 +126,14 @@ git_fetch_latest() {
 }
 
 needs_install() {
-  # Réinstalle si package.json a changé ou si node_modules absent.
-  [ ! -d "$APP_DIR/server/node_modules" ] && return 0
+  # Réinstalle si package-lock.json a changé ou si node_modules absent.
+  [ ! -d "$APP_DIR/node_modules" ] && return 0
   local deployed
   deployed="$(cat "$DEPLOYED_REF_FILE" 2>/dev/null || echo "")"
-  # Comparaison rapide du hash de package.json entre la révision déployée et la cible.
+  # Comparaison rapide du hash du verrou entre la révision déployée et la cible.
   local cur_pkg target_pkg
-  cur_pkg="$(git -C "$APP_DIR" show "${deployed}:server/package.json" 2>/dev/null | md5sum | cut -d' ' -f1 || true)"
-  target_pkg="$(git -C "$APP_DIR" show "origin/$BRANCH:server/package.json" 2>/dev/null | md5sum | cut -d' ' -f1 || true)"
+  cur_pkg="$(git -C "$APP_DIR" show "${deployed}:package-lock.json" 2>/dev/null | md5sum | cut -d' ' -f1 || true)"
+  target_pkg="$(git -C "$APP_DIR" show "origin/$BRANCH:package-lock.json" 2>/dev/null | md5sum | cut -d' ' -f1 || true)"
   [ "$cur_pkg" != "$target_pkg" ]
 }
 
@@ -137,11 +144,23 @@ deploy() {
   git -C "$APP_DIR" reset --hard --quiet "$target"
 
   if needs_install; then
-    log "Réinstallation des dépendances serveur..."
-    (cd "$APP_DIR/server" && npm install --omit=dev --no-audit --no-fund)
+    log "Réinstallation des dépendances..."
+    (cd "$APP_DIR" && npm ci --no-audit --no-fund)
+  fi
+
+  # On construit dans un dossier à part, AVANT d'arrêter l'ancien serveur : si
+  # la construction échoue, la version en ligne reste servie telle quelle et
+  # on réessaiera au prochain commit.
+  log "Construction du jeu..."
+  if ! (cd "$APP_DIR" && npm run build -- --outDir dist.next); then
+    log "Échec de la construction de $target : la version précédente reste en ligne."
+    echo "$target" >"$DEPLOYED_REF_FILE"
+    return 0
   fi
 
   stop_server
+  rm -rf "$APP_DIR/dist"
+  mv "$APP_DIR/dist.next" "$APP_DIR/dist"
   start_server
 
   echo "$target" >"$DEPLOYED_REF_FILE"
@@ -152,18 +171,14 @@ deploy() {
 log "Watcher démarré. Repo=$REPO_URL Branche=$BRANCH App=$APP_DIR Port=$PORT Poll=${POLL_INTERVAL}s"
 
 # Premier déploiement : au démarrage du watcher, on ARRÊTE toujours tout
-# serveur existant et on redéploie — un "relancement" du service doit
-# TOUJOURS repartir à zéro (nouvelle partie, 0 joueur connecté). L'ancien
-# code ne redéployait pas si un serveur tournait déjà : le watcher gardait
-# le vieux processus (et ses joueurs) tel quel, et "relancer" ne servait à
-# rien. Un ancien serveur orphelin (watcher tué avant son nettoyage) est
-# aussi tué ici, sinon il garderait le port et le nouveau démarrage
-# échouerait en EADDRINUSE.
+# serveur existant et on redéploie. Un ancien serveur orphelin (watcher tué
+# avant son nettoyage) est aussi tué ici, sinon il garderait le port et le
+# nouveau démarrage échouerait en EADDRINUSE.
 initial_ref=""
 initial_ref="$(git_fetch_latest || true)"
 if [ -n "$initial_ref" ]; then
   log "Démarrage du watcher : arrêt de tout serveur existant et déploiement propre..."
-  pkill -KILL -f "node.*index.js" 2>/dev/null || true
+  pkill -KILL -f "$SERVER_PATTERN" 2>/dev/null || true
   sleep 0.5
   deploy "$initial_ref"
 else
