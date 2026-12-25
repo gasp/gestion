@@ -1,0 +1,615 @@
+:root {
+  --paper: #fffdf3;
+  --paper-dim: #f1ecd9;
+  --ink: #2f2c27;
+  --muted: #736c5f;
+  --line: #3c3c3c;
+  --red: #c4261c;
+  --sign-red: #e2231a;
+  --green: #3f7a35;
+  --surround: #4a6b3a;
+  --gap: 10px;
+  color: var(--ink);
+  font: 14px/1.35 ui-rounded, 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--surround);
+  overscroll-behavior: none;
+}
+
+#app {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The map and every sprite shown in the interface: hard pixels, never smoothed. */
+.map,
+.pixel {
+  image-rendering: pixelated;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--paper);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* --- Cards ----------------------------------------------------------------------------------- */
+
+/* Three rows: the bar, a free middle (goals, messages, inspector float in its corners), the build bar. */
+.hud {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+  padding: var(--gap);
+  pointer-events: none;
+}
+
+.middle {
+  position: relative;
+  min-height: 0;
+}
+
+.card {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(30, 40, 25, 0.45);
+  pointer-events: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid #2b6cb0;
+  outline-offset: 1px;
+}
+
+/* --- Top bar --------------------------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px var(--gap);
+}
+
+.stats {
+  padding: 7px 12px 6px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat b {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dim {
+  color: var(--muted);
+}
+
+.flow {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.flow.negative {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.note {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a6a00;
+}
+
+.note.alarm {
+  color: var(--red);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--paper-dim);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend b {
+  color: var(--ink);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.segmented {
+  display: flex;
+  overflow: hidden;
+}
+
+.segmented button {
+  min-width: 38px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid var(--paper-dim);
+  background: none;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: -1px;
+}
+
+.segmented button:last-child {
+  border-right: 0;
+}
+
+.segmented button:hover {
+  background: var(--paper-dim);
+}
+
+.segmented button.on {
+  background: var(--line);
+  color: var(--paper);
+}
+
+/* --- Goals ----------------------------------------------------------------------------------- */
+
+.goals {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 258px;
+  padding: 9px 12px 10px;
+}
+
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.goal-progress {
+  color: var(--muted);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.goals strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.goals p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* --- Inspector ------------------------------------------------------------------------------- */
+
+.inspector {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 264px;
+  padding: 10px 12px 12px;
+}
+
+.inspector h2 {
+  margin: 0 26px 4px 0;
+  font-size: 16px;
+}
+
+.lines p {
+  margin: 2px 0;
+  font-size: 13px;
+}
+
+.close {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.close:hover {
+  background: var(--paper-dim);
+}
+
+.slots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.slots span {
+  flex: 1;
+}
+
+.round {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.round:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.issue {
+  margin: 8px 0 0;
+  padding: 5px 8px;
+  border-left: 4px solid #c9a227;
+  background: #fbf3d6;
+  font-size: 12.5px;
+}
+
+.issue.urgent {
+  border-left-color: var(--sign-red);
+  background: #fdeceb;
+}
+
+.danger {
+  margin-top: 10px;
+  padding: 5px 10px;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  background: none;
+  color: var(--red);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.danger:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+/* --- Build bar: one scale for every thumbnail, so sizes compare as they do on the map ---------- */
+
+.buildwrap {
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tip {
+  max-width: 560px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: rgba(47, 44, 39, 0.92);
+  color: var(--paper);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.buildbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  max-width: 100%;
+  padding: 0 6px 5px;
+  overflow-x: auto;
+}
+
+.build {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 8px 4px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: none;
+}
+
+.build:hover {
+  background: var(--paper-dim);
+}
+
+.build.on {
+  border-color: var(--line);
+  background: #e5f2d8;
+}
+
+.build.locked {
+  opacity: 0.45;
+}
+
+.thumb {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 82px;
+  margin-bottom: 3px;
+}
+
+.build .name {
+  font-weight: 600;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.build .cost {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.build .cost.short {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* --- Toasts ---------------------------------------------------------------------------------- */
+
+.toasts {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: min(420px, 100%);
+}
+
+.toast {
+  padding: 5px 12px;
+  border-radius: 5px;
+  background: rgba(47, 44, 39, 0.92);
+  color: var(--paper);
+  font-size: 13px;
+  text-align: center;
+  transition: opacity 0.5s;
+}
+
+.toast.good {
+  background: rgba(46, 96, 40, 0.94);
+}
+
+.toast.bad {
+  background: rgba(160, 30, 22, 0.95);
+}
+
+.toast.leaving {
+  opacity: 0;
+}
+
+/* --- Dialogs --------------------------------------------------------------------------------- */
+
+.modal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(35, 55, 30, 0.6);
+  overflow-y: auto;
+}
+
+/* The end of a game is told under the village, not over it. */
+.modal.low {
+  align-items: end;
+  padding-bottom: 28px;
+  background: rgba(35, 55, 30, 0.25);
+}
+
+.modal[hidden],
+.inspector[hidden],
+.tip[hidden] {
+  display: none;
+}
+
+.dialog {
+  width: min(470px, 100%);
+  padding: 22px 24px 20px;
+  text-align: center;
+}
+
+/* A French village entry sign, like the ones painted on the map's bourgs. */
+.sign {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 7px 18px 6px;
+  border: 4px solid var(--sign-red);
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--line);
+  color: #1b1b1a;
+  font: 800 25px/1 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tagline {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.rules {
+  margin: 0 0 12px;
+  padding-left: 22px;
+  text-align: left;
+  font-size: 13.5px;
+}
+
+.rules li {
+  margin: 4px 0;
+}
+
+.keys {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dialog-buttons button {
+  padding: 8px 16px;
+  border: 2px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  font-weight: 700;
+}
+
+.dialog-buttons button:hover {
+  background: var(--paper-dim);
+}
+
+.dialog-buttons .warn {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.dialog-buttons .primary {
+  background: var(--green);
+  border-color: #24491f;
+  color: #fff;
+}
+
+.dialog-buttons .primary:hover {
+  background: #2f6227;
+}
+
+/* --- Small screens --------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .stat-row {
+    gap: 10px;
+  }
+
+  .legend {
+    display: none;
+  }
+
+  .goals {
+    top: auto;
+    bottom: 0;
+    width: min(258px, 100%);
+  }
+
+  .goals p {
+    display: none;
+  }
+
+  .inspector {
+    width: min(264px, 100%);
+  }
+
+  .toasts {
+    top: auto;
+    bottom: 64px;
+  }
+
+  .buildbar {
+    justify-content: flex-start;
+  }
+
+  .thumb {
+    height: 62px;
+  }
+}

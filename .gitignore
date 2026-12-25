@@ -1,4 +1,5 @@
-server/node_modules/
 node_modules/
+dist/
+dist.next/
 *.log
-server/data/
+.DS_Store
