@@ -13,8 +13,14 @@ export const NO_BUILD = 4;
 export class Grid {
   readonly n = GRID_N;
   readonly cells = new Uint8Array(GRID_N * GRID_N);
-  /** Bumped on every rebuild, so cached paths know when to be re-checked. */
+  /**
+   * Which stretch of connected walkable ground each tile belongs to (-1: not walkable). Two tiles can
+   * be joined by a walk exactly when they share a region, so an impossible path costs nothing to refuse.
+   */
+  readonly region = new Int32Array(GRID_N * GRID_N);
+  /** Bumped on every rebuild. */
   version = 0;
+  private readonly stack = new Int32Array(GRID_N * GRID_N);
   /** The world rectangle alone, then the same with the scenery stamped in. */
   private readonly bounds = new Uint8Array(GRID_N * GRID_N);
   private readonly ground = new Uint8Array(GRID_N * GRID_N);
@@ -30,6 +36,7 @@ export class Grid {
     }
     this.ground.set(this.bounds);
     this.cells.set(this.bounds);
+    this.labelRegions();
   }
 
   index(x: number, y: number): number {
@@ -121,7 +128,41 @@ export class Grid {
     for (const b of state.buildings) {
       this.stamp(buildingRect(b), BUILDINGS[b.kind].walkable ? NO_BUILD : NO_WALK | NO_BUILD);
     }
+    this.labelRegions();
     this.version++;
+  }
+
+  /**
+   * Flood-fills the walkable tiles through their edges. Villagers also step diagonally, but never
+   * across a blocked corner, so a diagonal step always has an edge-to-edge detour: the regions match.
+   */
+  private labelRegions(): void {
+    const { cells, region, stack } = this;
+    region.fill(-1);
+    let label = 0;
+    for (let seed = 0; seed < cells.length; seed++) {
+      if (region[seed] !== -1 || (cells[seed]! & NO_WALK) !== 0) continue;
+      let top = 0;
+      stack[top++] = seed;
+      region[seed] = label;
+      while (top > 0) {
+        const tile = stack[--top]!;
+        const x = tile % GRID_N;
+        // Left and right neighbours must stay on the same row; up and down are bounds-checked by index.
+        if (x > 0) top = this.visit(tile - 1, label, top);
+        if (x < GRID_N - 1) top = this.visit(tile + 1, label, top);
+        if (tile >= GRID_N) top = this.visit(tile - GRID_N, label, top);
+        if (tile < cells.length - GRID_N) top = this.visit(tile + GRID_N, label, top);
+      }
+      label++;
+    }
+  }
+
+  private visit(tile: number, label: number, top: number): number {
+    if (this.region[tile] !== -1 || (this.cells[tile]! & NO_WALK) !== 0) return top;
+    this.region[tile] = label;
+    this.stack[top] = tile;
+    return top + 1;
   }
 
   private stamp(r: Rect, flags: number): void {

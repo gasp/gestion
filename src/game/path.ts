@@ -54,6 +54,9 @@ export class PathFinder {
 
     const start = sy * GRID_N + sx;
     if (this.isGoal[start] === gen) return [];
+    // Standing on walkable ground, only goals of the same region can be reached: skip a doomed search.
+    const region = this.grid.region[start]!;
+    if (region >= 0 && !goals.some((goal) => this.grid.region[goal] === region)) return null;
     this.heapSize = 0;
     this.cost[start] = 0;
     this.parent[start] = -1;

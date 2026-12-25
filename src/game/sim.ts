@@ -15,10 +15,10 @@ export function step(game: Game): void {
   growFields(game);
   regrowForests(game);
 
+  // Jobs are dealt again when the player changed something, and once a second as a safety net.
   game.jobsTimer -= TICK;
   if (game.jobsDirty || game.jobsTimer <= 0) {
     assignJobs(game);
-    game.jobsDirty = false;
     game.jobsTimer = 1;
   }
   for (const villager of state.villagers) updateVillager(game, villager);
@@ -26,6 +26,8 @@ export function step(game: Game): void {
   finishSites(game);
   feed(game);
   welcomeNewcomers(game);
+  // A site finished, someone arrived or died: nobody ends the tick on a job that no longer exists.
+  if (game.jobsDirty) assignJobs(game);
 
   if (state.villagers.length === 0) {
     state.status = 'lost';
@@ -65,6 +67,7 @@ function sameJob(a: Job, b: Job): boolean {
  */
 export function assignJobs(game: Game): void {
   const state = game.state;
+  game.jobsDirty = false;
   repairReservations(game);
 
   const demand: Job[] = [];
@@ -317,8 +320,8 @@ function chopWood(game: Game, v: Villager, sawmill: Building): void {
   const home = buildingRect(sawmill);
   switch (v.step) {
     case 0: {
-      // Wait at the sawmill until a forest is worth the walk.
-      if (v.wait > 0 && v.path.length === 0 && isBeside(v, home)) {
+      // Nothing was worth the walk a moment ago: stand a little before looking again.
+      if (v.wait > 0 && v.path.length === 0) {
         v.wait -= TICK;
         return;
       }
@@ -398,7 +401,7 @@ function reapFields(game: Game, v: Villager, farm: Building): void {
   const home = buildingRect(farm);
   switch (v.step) {
     case 0: {
-      if (v.wait > 0 && v.path.length === 0 && isBeside(v, home)) {
+      if (v.wait > 0 && v.path.length === 0) {
         v.wait -= TICK;
         return;
       }
@@ -423,8 +426,10 @@ function reapFields(game: Game, v: Villager, farm: Building): void {
       const pick = (v.id * 31 + field.id * 17) % (plot.w * plot.h);
       const spot = (plot.y + Math.floor(pick / plot.w)) * GRID_N + plot.x + (pick % plot.w);
       const result = travel(game, v, isOnTile(v, spot), () => [spot]);
-      if (result === 'unreachable') dropTask(game, v);
-      else if (result === 'arrived') {
+      if (result === 'unreachable') {
+        dropTask(game, v);
+        v.wait = 3;
+      } else if (result === 'arrived') {
         v.step = 2;
         v.timer = BALANCE.harvestTime;
       }
