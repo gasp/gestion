@@ -18,6 +18,11 @@
   box-sizing: border-box;
 }
 
+/* `hidden` must win over any `display` set below. */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body,
 #app {
@@ -492,11 +497,6 @@ button:focus-visible {
   background: rgba(35, 55, 30, 0.25);
 }
 
-.modal[hidden],
-.inspector[hidden],
-.tip[hidden] {
-  display: none;
-}
 
 .dialog {
   width: min(470px, 100%);

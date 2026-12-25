@@ -135,6 +135,7 @@ export class Hud {
     for (const s of SPEEDS) {
       const button = el('button', '', s.label);
       button.title = s.title;
+      button.setAttribute('aria-label', s.title);
       button.addEventListener('click', () => this.actions.setSpeed(s.speed));
       this.speedButtons.push(button);
       speed.append(button);
@@ -142,9 +143,11 @@ export class Hud {
     const zoom = el('div', 'card segmented');
     const zoomOut = el('button', '', '−');
     zoomOut.title = 'Dézoomer';
+    zoomOut.setAttribute('aria-label', 'Dézoomer');
     zoomOut.addEventListener('click', () => this.actions.zoom(-1));
     const zoomIn = el('button', '', '+');
     zoomIn.title = 'Zoomer';
+    zoomIn.setAttribute('aria-label', 'Zoomer');
     zoomIn.addEventListener('click', () => this.actions.zoom(1));
     zoom.append(zoomOut, zoomIn);
     const menu = el('div', 'card segmented');
@@ -168,6 +171,9 @@ export class Hud {
   private buildInspector(): HTMLElement {
     const close = el('button', 'close', '×');
     close.title = 'Fermer (Échap)';
+    close.setAttribute('aria-label', 'Fermer');
+    this.slotsLess.setAttribute('aria-label', 'Un poste de moins');
+    this.slotsMore.setAttribute('aria-label', 'Un poste de plus');
     close.addEventListener('click', () => this.actions.deselect());
     this.slotsRow.append(this.slotsLabel, this.slotsLess, this.slotsMore);
     this.inspector.append(close, this.inspectTitle, this.inspectLines, this.slotsRow, this.inspectIssue, this.demolishButton);

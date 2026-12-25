@@ -8,6 +8,7 @@ import { tileX, tileY, worldX, worldY } from './game/iso';
 import { deserialize, newGame, serialize } from './game/save';
 import { computeShapes, scenerySpriteKeys, type SceneryShapes } from './game/scenery';
 import { step } from './game/sim';
+import { buildingIssue } from './game/status';
 import type { BuildingKind, GameEvent } from './game/types';
 import { Camera } from './render/camera';
 import { Renderer, type Ghost, type Selection } from './render/renderer';
@@ -215,6 +216,10 @@ class App {
       this.hud.toast(result === 'ground' ? 'Impossible de bâtir ici : le terrain est occupé.' : this.refusal(ghost.kind), 'bad');
       return;
     }
+    // A sawmill without forest or a field without farm will never work: say so now, not once it is built.
+    // (A farm without fields is the normal order of things: its fields come next.)
+    const issue = result.kind === 'ferme' ? null : buildingIssue(this.game, { ...result, built: true });
+    if (issue?.urgent) this.hud.toast(issue.text, 'bad');
     // Keep building the same thing while it can be afforded, with a fresh model each time.
     if (buildError(this.game.state, ghost.kind)) this.tool = null;
     else this.tool = { kind: ghost.kind, variant: Math.floor(Math.random() * BUILDINGS[ghost.kind].variants.length) };
