@@ -58,5 +58,11 @@ dans le PNG, du **coin sud** de sa base (la pointe basse du bâtiment). Pour vé
 calage, lancer le jeu avec `?debug` : chaque emprise est peinte en magenta par-dessus son
 sprite, et doit couvrir exactement le pied des murs.
 
+**Le chantier d'un bâtiment** se dessine tout seul : le jeu tire de son sprite `siteStages`
+étapes (fondations et tas de bois, puis les murs qui montent dans un échafaudage, puis la
+charpente ; trois pour une maison, six pour l'église). Pour un chantier dessiné à la main,
+déposer `<nom>-0.png`, `<nom>-1.png`… à la taille du sprite et les nommer dans `siteFrames`,
+comme la scierie (`scierie/chantier-*.png`).
+
 **Nouveaux PNG d'un dossier pas encore employé** : ajouter son motif dans
 `src/render/sprites.ts`, qui liste les dossiers embarqués dans le jeu.

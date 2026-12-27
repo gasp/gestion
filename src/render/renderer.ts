@@ -1,5 +1,5 @@
 import { ORIGIN_X, TILE_HW, WORLD_H, WORLD_W } from '../game/constants';
-import { BUILDINGS, FORESTS, buildingRect, forestRect, forestStage, rectCenterX, rectCenterY, variantOf, type Placement } from '../game/defs';
+import { BUILDINGS, FORESTS, buildingRect, forestRect, forestStage, rectCenterX, rectCenterY, siteFramesOf, variantOf, type Placement } from '../game/defs';
 import { findBuilding, type Game } from '../game/game';
 import { frontDepth, tileX, tileY, worldX, worldY } from '../game/iso';
 import { SCENERY_BY_SPRITE, type SceneryDef } from '../game/scenery';
@@ -273,11 +273,12 @@ export class Renderer {
       return;
     }
     const progress = Math.min(1, b.work / def.buildWork);
-    if (v.siteFrames) {
-      solid.image = this.sprites.get(v.siteFrames[Math.min(v.siteFrames.length - 1, Math.floor(progress * v.siteFrames.length))]!).image;
+    const frames = siteFramesOf(b.kind, v);
+    if (frames.length > 0) {
+      solid.image = this.sprites.get(frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))]!).image;
       return;
     }
-    // No drawn construction frames: the walls rise from the ground, one pixel row at a time.
+    // No construction stages at all (`siteStages: 0`): the sprite rises from the ground, one pixel row at a time.
     solid.image = this.sprites.get(v.sprite).image;
     solid.top = solid.height - Math.round(progress * solid.height);
   }

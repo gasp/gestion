@@ -16,7 +16,7 @@ export interface Placement {
 export interface BuildingVariant extends Placement {
   /** Looping frames shown while the building is at work (`sprite` is the still frame). */
   workFrames?: string[];
-  /** Hand-drawn construction frames, first to last; without them the sprite rises from its base. */
+  /** Hand-drawn construction frames, first to last; without them they are made from the sprite (`siteStages`). */
   siteFrames?: string[];
 }
 
@@ -28,6 +28,8 @@ export interface BuildingDef {
   cost: number;
   /** Builder-seconds needed to finish the site. */
   buildWork: number;
+  /** Scaffolded stages shown while it is built, when a variant has no hand-drawn `siteFrames`. */
+  siteStages: number;
   maxBuilders: number;
   /** Villagers housed once built. */
   capacity: number;
@@ -60,6 +62,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Le cœur du village : les nouveaux habitants s’y présentent.',
     cost: 0,
     buildWork: 0,
+    siteStages: 0,
     maxBuilders: 0,
     capacity: 5,
     slots: 0,
@@ -75,6 +78,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Ses bûcherons coupent les forêts alentour et rapportent le bois.',
     cost: 0,
     buildWork: 20,
+    siteStages: 0,
     maxBuilders: 2,
     capacity: 0,
     slots: 3,
@@ -100,6 +104,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Ses fermiers moissonnent les champs mûrs alentour.',
     cost: 20,
     buildWork: 24,
+    siteStages: 4,
     maxBuilders: 2,
     capacity: 0,
     slots: 2,
@@ -115,6 +120,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Le blé pousse seul ; il faut une ferme à portée pour le moissonner.',
     cost: 5,
     buildWork: 8,
+    siteStages: 0,
     maxBuilders: 1,
     capacity: 0,
     slots: 0,
@@ -130,6 +136,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Loge trois habitants.',
     cost: 12,
     buildWork: 16,
+    siteStages: 3,
     maxBuilders: 2,
     capacity: 3,
     slots: 0,
@@ -154,6 +161,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Loge six habitants sur la même emprise qu’une chaumière.',
     cost: 30,
     buildWork: 30,
+    siteStages: 3,
     maxBuilders: 2,
     capacity: 6,
     slots: 0,
@@ -177,6 +185,7 @@ export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
     blurb: 'Le clocher qui fait du hameau un village. La bâtir, c’est gagner.',
     cost: 300,
     buildWork: 360,
+    siteStages: 6,
     maxBuilders: 4,
     capacity: 0,
     slots: 0,
@@ -206,6 +215,15 @@ export const FORESTS: ForestDef[] = [forest(1, 26, 36, 4, 6, 32), forest(2, 20, 
 
 export function variantOf(b: Pick<Building, 'kind' | 'variant'>): BuildingVariant {
   return BUILDINGS[b.kind].variants[b.variant]!;
+}
+
+/**
+ * The construction frames of a variant, first to last: the hand-drawn ones, or the names under which
+ * the renderer files the stages it makes from the sprite (none for buildings never under construction).
+ */
+export function siteFramesOf(kind: BuildingKind, v: BuildingVariant): string[] {
+  if (v.siteFrames) return v.siteFrames;
+  return Array.from({ length: BUILDINGS[kind].siteStages }, (_, i) => `${v.sprite}#chantier-${i}`);
 }
 
 export function buildingRect(b: Pick<Building, 'kind' | 'variant' | 'x' | 'y'>): Rect {

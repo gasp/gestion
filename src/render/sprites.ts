@@ -1,3 +1,4 @@
+import type { Image } from './scaffold';
 import type { Pixels } from '../game/scenery';
 
 // Only what the game shows is bundled; the fan-art towns and the collision masks stay in the repo.
@@ -34,6 +35,15 @@ export class SpriteSet {
   add(sprite: Sprite, pixels: Pixels): void {
     this.sprites.set(sprite.key, sprite);
     this.pixels.set(sprite.key, pixels);
+  }
+
+  /** Files a picture made by the game itself (a construction stage) next to the loaded ones. */
+  addImage(key: string, pixels: Image): void {
+    const image = newCanvas(pixels.width, pixels.height);
+    context(image).putImageData(new ImageData(pixels.data, pixels.width, pixels.height), 0, 0);
+    const alpha = new Uint8Array(pixels.width * pixels.height);
+    for (let i = 0; i < alpha.length; i++) alpha[i] = pixels.data[i * 4 + 3]!;
+    this.sprites.set(key, { key, image, width: pixels.width, height: pixels.height, alpha });
   }
 
   get(key: string): Sprite {

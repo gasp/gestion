@@ -12,6 +12,7 @@ import { buildingIssue } from './game/status';
 import type { BuildingKind, GameEvent } from './game/types';
 import { Camera } from './render/camera';
 import { Renderer, type Ghost, type Selection } from './render/renderer';
+import { allScaffoldStages } from './render/scaffold';
 import { loadSprites, type SpriteSet } from './render/sprites';
 import './style.css';
 import { el } from './ui/dom';
@@ -444,6 +445,7 @@ async function start(): Promise<void> {
   try {
     const sprites = await loadSprites([...objectSpriteKeys(), ...scenerySpriteKeys()]);
     const shapes = computeShapes((key) => sprites.rgba(key));
+    for (const [key, image] of allScaffoldStages((key) => sprites.rgba(key))) sprites.addImage(key, image);
     sprites.forgetPixels();
     loading.remove();
     new App(canvas, root, sprites, shapes);
