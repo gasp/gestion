@@ -1,0 +1,19 @@
+{
+ "note": "Areas kept as one asset each, taken before anything else. A `decoupe: zone` area is cut along the zone grid instead.",
+ "zones": [
+  {"nom": "skypiea", "categorie": "special", "titre": "Skypiea, l'île céleste (One Piece), avec le Vogue Merry",
+   "polygone": [[3285, 980], [3330, 955], [3420, 900], [3500, 878], [3600, 888], [3800, 893], [4000, 902], [4120, 902],
+                [4200, 928], [4252, 988], [4300, 1078], [4322, 1200], [4332, 1350], [4312, 1422], [4252, 1478], [4130, 1494],
+                [3950, 1484], [3850, 1468], [3700, 1474], [3560, 1478], [3450, 1462], [3338, 1404], [3298, 1300],
+                [3292, 1150], [3283, 1050]]},
+  {"nom": "blason", "categorie": "special", "titre": "Le blason du Perche, trois chevrons rouges",
+   "polygone": [[1911, 1982], [1994, 1982], [1994, 2052], [1960, 2079], [1950, 2079], [1911, 2058]]},
+  {"nom": "titre", "categorie": "special", "titre": "Le titre PERCHE PIXEL, survolé par la Patrouille de France",
+   "polygone": [[1662, 1700], [2205, 1700], [2205, 1995], [1662, 1995]]},
+  {"nom": "monument", "categorie": "special", "titre": "Le monument des remerciements, son château et la table du banquet",
+   "polygone": [[1630, 2022], [1828, 2022], [1828, 2180], [1895, 2200], [1895, 2350], [1548, 2350], [1548, 2190], [1630, 2180]]},
+  {"nom": "rails", "categorie": "train", "titre": "Le train de wplace : wagons numérotés et rails",
+   "decoupe": "zone", "passagers": 130, "horsStyle": "le train qui traverse tout wplace, posé par-dessus la carte",
+   "polygone": [[0, 2485], [5423, 2485], [5423, 2507], [0, 2507]]}
+ ]
+}

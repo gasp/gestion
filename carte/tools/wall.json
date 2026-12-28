@@ -1,0 +1,33 @@
+{
+ "radius": 14,
+ "centre": [2600, 2200],
+ "barriers": [
+  {"note": "east arm: the wall runs under the blonde girl and the mushroom cloud",
+   "points": [[4610, 3023], [4700, 3200], [4790, 3300], [4900, 3330], [5060, 3340], [5110, 3400], [5080, 3460], [5030, 3472]]},
+  {"note": "south: the wall runs under the glitch art next to the pig photo",
+   "points": [[2995, 4086], [3080, 4122], [3150, 4152], [3172, 4200], [3230, 4240], [3300, 4262]]},
+  {"note": "south: the wall passes just above the red spiral square",
+   "points": [[3300, 4290], [3400, 4304], [3500, 4313], [3545, 4332], [3600, 4372]]}
+ ],
+ "outside": [
+  {"note": "Pillars of Creation, pasted over the east wall", "polygon": [[4660, 1885], [5345, 1885], [5345, 2870], [4660, 2870]]},
+  {"note": "Smallville and Elbaph posters", "polygon": [[4700, 3720], [5000, 3720], [5000, 4080], [4700, 4080]]},
+  {"note": "Poliwhirl, east of the south-east wall", "polygon": [[4320, 3700], [4360, 3700], [4360, 3740], [4320, 3740]]},
+  {"note": "Up balloons", "polygon": [[4310, 3880], [4350, 3880], [4350, 3920], [4310, 3920]]},
+  {"note": "Kansas City Chiefs logo", "polygon": [[4320, 4250], [4360, 4250], [4360, 4290], [4320, 4290]]},
+  {"note": "Deathly Hallows, outer half", "polygon": [[4080, 3880], [4120, 3880], [4120, 3920], [4080, 3920]]},
+  {"note": "black and white stripes under the glitch art", "polygon": [[3040, 4320], [3220, 4320], [3220, 4370], [3040, 4370]]},
+  {"note": "black pocket wrapped by the wall's hairpin, south", "polygon": [[3250, 4420], [3560, 4420], [3560, 4480], [3250, 4480]]},
+  {"note": "red spiral square", "polygon": [[3390, 4330], [3490, 4330], [3490, 4440], [3390, 4440]]}
+ ],
+ "inside": [
+  {"note": "east arm", "polygon": [[4700, 3420], [4800, 3420], [4800, 3460], [4700, 3460]]},
+  {"note": "Fate peninsula", "polygon": [[3450, 4600], [3490, 4600], [3490, 4640], [3450, 4640]]},
+  {"note": "neck between the Fate peninsula and the south-east", "polygon": [[3700, 4460], [3740, 4460], [3740, 4500], [3700, 4500]]},
+  {"note": "south-east", "polygon": [[3720, 3920], [3760, 3920], [3760, 3960], [3720, 3960]]},
+  {"note": "south-east, lake", "polygon": [[3950, 3600], [3990, 3600], [3990, 3640], [3950, 3640]]},
+  {"note": "east, castle", "polygon": [[4400, 3300], [4440, 3300], [4440, 3340], [4400, 3340]]},
+  {"note": "south-east, southern village", "polygon": [[3950, 4450], [3990, 4450], [3990, 4490], [3950, 4490]]},
+  {"note": "south", "polygon": [[3300, 3700], [3340, 3700], [3340, 3740], [3300, 3740]]}
+ ]
+}
