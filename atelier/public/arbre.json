@@ -1,0 +1,1457 @@
+{
+  "version": 1,
+  "title": "Arbre de Perche Pixel",
+  "notes": "Repères tirés de research/reports (Banished) :\n- Banished n’a pas d’arbre : ce sont les matériaux qui font les paliers (le fer coupe le menu en deux). Ici chaque palier passe aussi par une ressource : pierre, fer, puis outils.\n- Ses vrais déblocages sont ce qu’on ne peut pas bâtir : semences et bétail des marchands, une génération instruite, des immigrants (quatre conditions).\n- La critique récurrente : la pression retombe une fois la ville stable. D’où des événements qui grandissent avec le village (par habitant, par bâtiment) et des occasions qui portent leur propre risque (marchand → épidémie).\n- Fréquence « 1 fois tous les N jours par unité exposée » : c’est la lecture, déduite, des réglages de Banished.",
+  "ages": [
+    {
+      "id": "hameau",
+      "name": "Hameau",
+      "color": "#5a944a"
+    },
+    {
+      "id": "village",
+      "name": "Village",
+      "color": "#c5ad31"
+    },
+    {
+      "id": "bourg",
+      "name": "Bourg",
+      "color": "#4f86b8"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "r-bois",
+      "x": 0,
+      "y": 0,
+      "name": "Bois",
+      "notes": "",
+      "kind": "resource",
+      "start": true,
+      "game": "wood"
+    },
+    {
+      "id": "r-nourriture",
+      "x": 0,
+      "y": 101,
+      "name": "Nourriture",
+      "notes": "",
+      "kind": "resource",
+      "start": true,
+      "game": "food"
+    },
+    {
+      "id": "r-pierre",
+      "x": 668,
+      "y": 950,
+      "name": "Pierre",
+      "notes": "",
+      "kind": "resource",
+      "start": false,
+      "game": null
+    },
+    {
+      "id": "r-fer",
+      "x": 1670,
+      "y": 958,
+      "name": "Fer",
+      "notes": "Clin d’œil local : le Perche a eu ses forges.",
+      "kind": "resource",
+      "start": false,
+      "game": null
+    },
+    {
+      "id": "r-outils",
+      "x": 2338,
+      "y": 945,
+      "name": "Outils",
+      "notes": "Banished : sans outil, un ouvrier est bien plus lent, et les outils s’usent. L’usure entretient la demande.",
+      "kind": "resource",
+      "start": false,
+      "game": null
+    },
+    {
+      "id": "r-pommes",
+      "x": 2004,
+      "y": 628,
+      "name": "Pommes",
+      "notes": "",
+      "kind": "resource",
+      "start": false,
+      "game": null
+    },
+    {
+      "id": "r-cidre",
+      "x": 3006,
+      "y": 610,
+      "name": "Cidre",
+      "notes": "",
+      "kind": "resource",
+      "start": false,
+      "game": null
+    },
+    {
+      "id": "b-mairie",
+      "x": 0,
+      "y": 768,
+      "name": "Mairie",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": true,
+      "game": "mairie",
+      "sprite": "building/mairie",
+      "cost": [],
+      "effects": []
+    },
+    {
+      "id": "b-scierie",
+      "x": 0,
+      "y": 303,
+      "name": "Scierie",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": true,
+      "game": "scierie",
+      "sprite": "scierie/idle-0",
+      "cost": [],
+      "effects": []
+    },
+    {
+      "id": "b-ferme",
+      "x": 0,
+      "y": 453,
+      "name": "Ferme",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": true,
+      "game": "ferme",
+      "sprite": "elementdecord/bloquant/LE BOULAY",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 20
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "b-champ",
+      "x": 0,
+      "y": 574,
+      "name": "Champ de blé",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": true,
+      "game": "champ",
+      "sprite": "elementdecord/nonbloquant/CHAMP BLE",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 5
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "b-chaumiere",
+      "x": 0,
+      "y": 1203,
+      "name": "Chaumière",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": true,
+      "game": "chaumiere",
+      "sprite": "house/H1",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 12
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "b-maison",
+      "x": 334,
+      "y": 924,
+      "name": "Maison de bourg",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": false,
+      "game": "maison",
+      "sprite": "house/H4",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 30
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "b-eglise",
+      "x": 334,
+      "y": 801,
+      "name": "Église",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": false,
+      "game": "eglise",
+      "sprite": "church/church",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 300
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "s-pop10",
+      "x": 0,
+      "y": 953,
+      "name": "",
+      "notes": "",
+      "kind": "threshold",
+      "variable": "population",
+      "ref": "",
+      "op": ">=",
+      "value": 10
+    },
+    {
+      "id": "s-pop20",
+      "x": 0,
+      "y": 869,
+      "name": "",
+      "notes": "",
+      "kind": "threshold",
+      "variable": "population",
+      "ref": "",
+      "op": ">=",
+      "value": 20
+    },
+    {
+      "id": "t-taille",
+      "x": 0,
+      "y": 1063,
+      "name": "Taille de pierre",
+      "notes": "Banished : 11 des 22 bâtiments à prix fixe demandent du fer, qui fait office de palier. Ici, la pierre ouvre le deuxième.",
+      "kind": "tech",
+      "age": "hameau",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 40
+        }
+      ],
+      "days": 3,
+      "effects": []
+    },
+    {
+      "id": "b-carriere",
+      "x": 334,
+      "y": 1053,
+      "name": "Carrière",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 30
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "b-puits",
+      "x": 1002,
+      "y": 1222,
+      "name": "Puits",
+      "notes": "",
+      "kind": "building",
+      "age": "hameau",
+      "start": false,
+      "game": null,
+      "sprite": "elementdecord/bloquant/citerne",
+      "cost": [
+        {
+          "resource": "r-pierre",
+          "amount": 20
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Propagation des incendies",
+          "percent": -50,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "t-assolement",
+      "x": 334,
+      "y": 401,
+      "name": "Assolement",
+      "notes": "Banished a retiré la fertilité du sol : « la rotation virtuelle n’est pas amusante ». La garder comme parade à la rouille, pas comme corvée.",
+      "kind": "tech",
+      "age": "hameau",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-nourriture",
+          "amount": 30
+        }
+      ],
+      "days": 3,
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Risque de rouille",
+          "percent": -50,
+          "days": 0
+        },
+        {
+          "kind": "modifier",
+          "target": "Rendement des champs",
+          "percent": 10,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "t-instruction",
+      "x": 668,
+      "y": 409,
+      "name": "Instruction",
+      "notes": "",
+      "kind": "tech",
+      "age": "village",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 40
+        }
+      ],
+      "days": 4,
+      "effects": []
+    },
+    {
+      "id": "b-ecole",
+      "x": 1002,
+      "y": 431,
+      "name": "École",
+      "notes": "Banished (lecture déduite) : l’instruction double ce que rapporte un geste pour les outils, le fer et la pierre, et ajoute 25 à 50 % à la plupart des autres ; elle coûte des années de travail par enfant.",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "universite/idle",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 50
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Production des habitants instruits",
+          "percent": 50,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "t-commerce",
+      "x": 668,
+      "y": 633,
+      "name": "Commerce",
+      "notes": "",
+      "kind": "tech",
+      "age": "village",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 50
+        }
+      ],
+      "days": 4,
+      "effects": []
+    },
+    {
+      "id": "b-halle",
+      "x": 1002,
+      "y": 672,
+      "name": "Halle",
+      "notes": "",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "marche/idle",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 60
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 40
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "t-simples",
+      "x": 668,
+      "y": 1033,
+      "name": "Herboristerie",
+      "notes": "",
+      "kind": "tech",
+      "age": "village",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-nourriture",
+          "amount": 20
+        }
+      ],
+      "days": 2,
+      "effects": []
+    },
+    {
+      "id": "b-herboriste",
+      "x": 1002,
+      "y": 980,
+      "name": "Herboriste",
+      "notes": "",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 30
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Risque d’épidémie",
+          "percent": -50,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "t-metal",
+      "x": 1002,
+      "y": 1101,
+      "name": "Métallurgie",
+      "notes": "",
+      "kind": "tech",
+      "age": "village",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 60
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 30
+        }
+      ],
+      "days": 5,
+      "effects": []
+    },
+    {
+      "id": "b-miniere",
+      "x": 1336,
+      "y": 935,
+      "name": "Minière de fer",
+      "notes": "",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 40
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 30
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "b-forge",
+      "x": 2004,
+      "y": 1006,
+      "name": "Forge",
+      "notes": "",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 30
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 40
+        },
+        {
+          "resource": "r-fer",
+          "amount": 20
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Vitesse de travail",
+          "percent": 25,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "t-maconnerie",
+      "x": 1002,
+      "y": 859,
+      "name": "Maçonnerie",
+      "notes": "",
+      "kind": "tech",
+      "age": "village",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-pierre",
+          "amount": 40
+        }
+      ],
+      "days": 4,
+      "effects": []
+    },
+    {
+      "id": "b-maison-pierre",
+      "x": 2004,
+      "y": 867,
+      "name": "Maison de pierre",
+      "notes": "Coût calqué sur la maison de pierre de Banished (24 rondins, 40 pierres, 10 fers), qui brûle aussi un tiers de bois de chauffe en moins.",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 24
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 40
+        },
+        {
+          "resource": "r-fer",
+          "amount": 10
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Risque d’incendie",
+          "percent": -50,
+          "days": 0
+        },
+        {
+          "kind": "note",
+          "text": "Loge 6, comme la maison de bourg."
+        }
+      ]
+    },
+    {
+      "id": "s-pop15",
+      "x": 1002,
+      "y": 569,
+      "name": "",
+      "notes": "",
+      "kind": "threshold",
+      "variable": "population",
+      "ref": "",
+      "op": ">=",
+      "value": 15
+    },
+    {
+      "id": "e-marchand",
+      "x": 1336,
+      "y": 578,
+      "name": "Marchand ambulant",
+      "notes": "Banished : le comptoir est la seule source de semences et de bétail, et chaque passage de marchand ouvre une fenêtre de maladie de deux mois. L’occasion porte son propre risque.",
+      "kind": "event",
+      "message": "Un marchand ambulant s’arrête à la halle.",
+      "every": 6,
+      "per": "village",
+      "building": "",
+      "repeat": true,
+      "cooldown": 4,
+      "effects": [],
+      "choices": [
+        {
+          "label": "Acheter des greffons de pommier",
+          "effects": [
+            {
+              "kind": "stock",
+              "resource": "r-bois",
+              "amount": -60
+            },
+            {
+              "kind": "note",
+              "text": "Ouvre le verger"
+            }
+          ]
+        },
+        {
+          "label": "Acheter un couple de percherons",
+          "effects": [
+            {
+              "kind": "stock",
+              "resource": "r-nourriture",
+              "amount": -80
+            },
+            {
+              "kind": "note",
+              "text": "Ouvre l’élevage du percheron"
+            }
+          ]
+        },
+        {
+          "label": "Le laisser repartir",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "b-verger",
+      "x": 1670,
+      "y": 626,
+      "name": "Verger",
+      "notes": "",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "elementdecord/bloquant/fermepomme",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 10
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "t-cidre",
+      "x": 2338,
+      "y": 591,
+      "name": "Pressurage",
+      "notes": "",
+      "kind": "tech",
+      "age": "village",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 30
+        }
+      ],
+      "days": 3,
+      "effects": []
+    },
+    {
+      "id": "b-pressoir",
+      "x": 2684,
+      "y": 552,
+      "name": "Pressoir",
+      "notes": "",
+      "kind": "building",
+      "age": "village",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 40
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 10
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Délai entre deux arrivées",
+          "percent": -20,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "s-pop25",
+      "x": 1002,
+      "y": 775,
+      "name": "",
+      "notes": "",
+      "kind": "threshold",
+      "variable": "population",
+      "ref": "",
+      "op": ">=",
+      "value": 25
+    },
+    {
+      "id": "e-colporteurs",
+      "x": 1336,
+      "y": 750,
+      "name": "Colporteurs et journaliers",
+      "notes": "Banished : les nomades demandent mairie, marché, comptoir et 8 habitants ; un groupe fait 5 à 15 % de la population et arrive sans outils ni instruction.",
+      "kind": "event",
+      "message": "Une troupe de journaliers demande à s’installer.",
+      "every": 12,
+      "per": "village",
+      "building": "",
+      "repeat": true,
+      "cooldown": 8,
+      "effects": [],
+      "choices": [
+        {
+          "label": "Les accueillir",
+          "effects": [
+            {
+              "kind": "people",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "label": "Les renvoyer",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ou-contagion",
+      "x": 1670,
+      "y": 748,
+      "name": "",
+      "notes": "",
+      "kind": "any"
+    },
+    {
+      "id": "e-epidemie",
+      "x": 2004,
+      "y": 711,
+      "name": "Épidémie",
+      "notes": "Banished : après un marchand ou des nomades, le risque de maladie est quarante fois celui d’une ville saine (lecture déduite).",
+      "kind": "event",
+      "message": "Une fièvre venue d’ailleurs se répand.",
+      "every": 4,
+      "per": "village",
+      "building": "",
+      "repeat": true,
+      "cooldown": 6,
+      "effects": [
+        {
+          "kind": "people",
+          "amount": -2
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "e-incendie",
+      "x": 334,
+      "y": 1203,
+      "name": "Incendie de chaumière",
+      "notes": "Banished : le feu ne part que des maisons et des ateliers, puis se propage aux voisins ; loin d’une rivière, un puits fournit l’eau pour l’éteindre.",
+      "kind": "event",
+      "message": "Une chaumière a pris feu !",
+      "every": 120,
+      "per": "building",
+      "building": "b-chaumiere",
+      "repeat": true,
+      "cooldown": 3,
+      "effects": [
+        {
+          "kind": "destroy",
+          "building": "b-chaumiere",
+          "count": 1
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "non-puits",
+      "x": 1336,
+      "y": 1228,
+      "name": "",
+      "notes": "",
+      "kind": "not"
+    },
+    {
+      "id": "e-grand-incendie",
+      "x": 1670,
+      "y": 1202,
+      "name": "Le feu gagne le hameau",
+      "notes": "",
+      "kind": "event",
+      "message": "Faute d’eau à portée, le feu saute de toit en toit.",
+      "every": 0,
+      "per": "village",
+      "building": "",
+      "repeat": true,
+      "cooldown": 10,
+      "effects": [
+        {
+          "kind": "destroy",
+          "building": "b-chaumiere",
+          "count": 2
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "e-rouille",
+      "x": 334,
+      "y": 558,
+      "name": "Rouille du blé",
+      "notes": "Banished : l’infestation saute aux parcelles voisines de même culture ; changer de culture en réduit le retour.",
+      "kind": "event",
+      "message": "La rouille gagne les champs de blé.",
+      "every": 60,
+      "per": "building",
+      "building": "b-champ",
+      "repeat": true,
+      "cooldown": 5,
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Récolte des champs",
+          "percent": -50,
+          "days": 3
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "e-eboulement",
+      "x": 668,
+      "y": 1154,
+      "name": "Éboulement à la carrière",
+      "notes": "Banished : carrier, le métier le plus mortel (1 sur 30 par an, lecture déduite). Piste : un risque qui monte à mesure que la carrière s’enfonce.",
+      "kind": "event",
+      "message": "Un bloc s’est détaché : un carrier y a laissé la vie.",
+      "every": 20,
+      "per": "building",
+      "building": "b-carriere",
+      "repeat": true,
+      "cooldown": 2,
+      "effects": [
+        {
+          "kind": "people",
+          "amount": -1
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "s-jour12",
+      "x": 0,
+      "y": 1377,
+      "name": "",
+      "notes": "",
+      "kind": "threshold",
+      "variable": "day",
+      "ref": "",
+      "op": ">=",
+      "value": 12
+    },
+    {
+      "id": "e-hiver",
+      "x": 334,
+      "y": 1342,
+      "name": "Hiver rigoureux",
+      "notes": "",
+      "kind": "event",
+      "message": "Le gel prend les champs, le bois de chauffe file.",
+      "every": 15,
+      "per": "village",
+      "building": "",
+      "repeat": true,
+      "cooldown": 8,
+      "effects": [
+        {
+          "kind": "stock",
+          "resource": "r-bois",
+          "amount": -30
+        },
+        {
+          "kind": "modifier",
+          "target": "Pousse des champs",
+          "percent": -50,
+          "days": 2
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "t-percheron",
+      "x": 1670,
+      "y": 505,
+      "name": "Élevage du percheron",
+      "notes": "Le cheval de trait du Perche.",
+      "kind": "tech",
+      "age": "bourg",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-nourriture",
+          "amount": 80
+        }
+      ],
+      "days": 6,
+      "effects": []
+    },
+    {
+      "id": "b-haras",
+      "x": 2004,
+      "y": 507,
+      "name": "Haras",
+      "notes": "Banished : sur les grandes cartes, des ouvriers mouraient de faim sur le chemin du retour. Le trait raccourcit les trajets.",
+      "kind": "building",
+      "age": "bourg",
+      "start": false,
+      "game": null,
+      "sprite": "",
+      "cost": [
+        {
+          "resource": "r-bois",
+          "amount": 80
+        },
+        {
+          "resource": "r-pierre",
+          "amount": 40
+        }
+      ],
+      "effects": [
+        {
+          "kind": "modifier",
+          "target": "Vitesse de transport",
+          "percent": 40,
+          "days": 0
+        }
+      ]
+    },
+    {
+      "id": "s-pop40",
+      "x": 2338,
+      "y": 777,
+      "name": "",
+      "notes": "",
+      "kind": "threshold",
+      "variable": "population",
+      "ref": "",
+      "op": ">=",
+      "value": 40
+    },
+    {
+      "id": "e-foire",
+      "x": 3340,
+      "y": 565,
+      "name": "Foire aux percherons",
+      "notes": "",
+      "kind": "event",
+      "message": "La foire attire éleveurs et acheteurs de tout le Perche.",
+      "every": 10,
+      "per": "village",
+      "building": "",
+      "repeat": true,
+      "cooldown": 8,
+      "effects": [
+        {
+          "kind": "people",
+          "amount": 4
+        },
+        {
+          "kind": "stock",
+          "resource": "r-nourriture",
+          "amount": 50
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "t-charte",
+      "x": 2672,
+      "y": 926,
+      "name": "Charte de bourg",
+      "notes": "",
+      "kind": "tech",
+      "age": "bourg",
+      "start": false,
+      "cost": [
+        {
+          "resource": "r-pierre",
+          "amount": 150
+        },
+        {
+          "resource": "r-outils",
+          "amount": 50
+        }
+      ],
+      "days": 8,
+      "effects": []
+    },
+    {
+      "id": "e-charte",
+      "x": 3006,
+      "y": 901,
+      "name": "Le village devient bourg",
+      "notes": "",
+      "kind": "event",
+      "message": "Le seigneur accorde au village sa charte de bourg.",
+      "every": 0,
+      "per": "village",
+      "building": "",
+      "repeat": false,
+      "cooldown": 0,
+      "effects": [
+        {
+          "kind": "note",
+          "text": "Nouvel objectif de partie, ou ouverture de l’âge suivant."
+        }
+      ],
+      "choices": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "l1",
+      "from": "s-pop10",
+      "to": "b-maison",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l2",
+      "from": "s-pop20",
+      "to": "b-eglise",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l3",
+      "from": "t-taille",
+      "to": "b-carriere",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l4",
+      "from": "b-carriere",
+      "to": "r-pierre",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l5",
+      "from": "r-pierre",
+      "to": "b-puits",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l6",
+      "from": "b-ferme",
+      "to": "t-assolement",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l7",
+      "from": "b-eglise",
+      "to": "t-instruction",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l8",
+      "from": "t-instruction",
+      "to": "b-ecole",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l9",
+      "from": "b-eglise",
+      "to": "t-commerce",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l10",
+      "from": "t-commerce",
+      "to": "b-halle",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l11",
+      "from": "r-pierre",
+      "to": "b-halle",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l12",
+      "from": "b-eglise",
+      "to": "t-simples",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l13",
+      "from": "t-simples",
+      "to": "b-herboriste",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l14",
+      "from": "t-taille",
+      "to": "t-metal",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l15",
+      "from": "r-pierre",
+      "to": "t-metal",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l16",
+      "from": "b-eglise",
+      "to": "t-metal",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l17",
+      "from": "t-metal",
+      "to": "b-miniere",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l18",
+      "from": "b-miniere",
+      "to": "r-fer",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l19",
+      "from": "r-fer",
+      "to": "b-forge",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l20",
+      "from": "b-forge",
+      "to": "r-outils",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l21",
+      "from": "r-pierre",
+      "to": "t-maconnerie",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l22",
+      "from": "b-eglise",
+      "to": "t-maconnerie",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l23",
+      "from": "t-maconnerie",
+      "to": "b-maison-pierre",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l24",
+      "from": "r-fer",
+      "to": "b-maison-pierre",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l25",
+      "from": "b-halle",
+      "to": "e-marchand",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l26",
+      "from": "s-pop15",
+      "to": "e-marchand",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l27",
+      "from": "e-marchand",
+      "to": "b-verger",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l28",
+      "from": "b-verger",
+      "to": "r-pommes",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l29",
+      "from": "r-pommes",
+      "to": "t-cidre",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l30",
+      "from": "t-cidre",
+      "to": "b-pressoir",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l31",
+      "from": "b-pressoir",
+      "to": "r-cidre",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l32",
+      "from": "b-mairie",
+      "to": "e-colporteurs",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l33",
+      "from": "b-halle",
+      "to": "e-colporteurs",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l34",
+      "from": "b-eglise",
+      "to": "e-colporteurs",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l35",
+      "from": "s-pop25",
+      "to": "e-colporteurs",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l36",
+      "from": "e-marchand",
+      "to": "ou-contagion",
+      "amount": 0,
+      "within": 2
+    },
+    {
+      "id": "l37",
+      "from": "e-colporteurs",
+      "to": "ou-contagion",
+      "amount": 0,
+      "within": 4
+    },
+    {
+      "id": "l38",
+      "from": "ou-contagion",
+      "to": "e-epidemie",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l39",
+      "from": "b-chaumiere",
+      "to": "e-incendie",
+      "amount": 4,
+      "within": 0
+    },
+    {
+      "id": "l40",
+      "from": "b-puits",
+      "to": "non-puits",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l41",
+      "from": "e-incendie",
+      "to": "e-grand-incendie",
+      "amount": 0,
+      "within": 1
+    },
+    {
+      "id": "l42",
+      "from": "non-puits",
+      "to": "e-grand-incendie",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l43",
+      "from": "b-champ",
+      "to": "e-rouille",
+      "amount": 6,
+      "within": 0
+    },
+    {
+      "id": "l44",
+      "from": "b-carriere",
+      "to": "e-eboulement",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l45",
+      "from": "s-jour12",
+      "to": "e-hiver",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l46",
+      "from": "e-marchand",
+      "to": "t-percheron",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l47",
+      "from": "b-ferme",
+      "to": "t-percheron",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l48",
+      "from": "t-percheron",
+      "to": "b-haras",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l49",
+      "from": "b-haras",
+      "to": "e-foire",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l50",
+      "from": "r-cidre",
+      "to": "e-foire",
+      "amount": 20,
+      "within": 0
+    },
+    {
+      "id": "l51",
+      "from": "s-pop40",
+      "to": "e-foire",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l52",
+      "from": "s-pop40",
+      "to": "t-charte",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l53",
+      "from": "b-halle",
+      "to": "t-charte",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l54",
+      "from": "b-maison-pierre",
+      "to": "t-charte",
+      "amount": 4,
+      "within": 0
+    },
+    {
+      "id": "l55",
+      "from": "r-outils",
+      "to": "t-charte",
+      "amount": 0,
+      "within": 0
+    },
+    {
+      "id": "l56",
+      "from": "t-charte",
+      "to": "e-charte",
+      "amount": 0,
+      "within": 0
+    }
+  ]
+}
