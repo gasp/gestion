@@ -763,7 +763,8 @@
    ],
    "insolite": 0.035,
    "titre": "deux créatures encapuchonnées géantes, l'une coiffée d'un oiseau rouge",
-   "horsStyle": "un personnage, autre échelle"
+   "horsStyle": "un personnage, autre échelle",
+   "horsStyleAuto": "deux créatures encapuchonnées géantes, l'une coiffée d'un oiseau rouge"
   },
   "figure/king-of-kings": {
    "fichier": "assets/figure/king-of-kings.png",
@@ -967,7 +968,8 @@
    ],
    "insolite": 0.022,
    "titre": "trois bombardiers quadrimoteurs en raid au-dessus des champs, autre échelle",
-   "horsStyle": "un bombardier, autre échelle"
+   "horsStyle": "un bombardier, autre échelle",
+   "horsStyleAuto": "trois bombardiers quadrimoteurs en raid au-dessus des champs, autre échelle"
   },
   "figure/ailes-volantes": {
    "fichier": "assets/figure/ailes-volantes.png",
@@ -40364,6 +40366,7 @@
     ]
    ],
    "insolite": 0.674,
+   "horsStyleAuto": null,
    "horsStyle": "un logo « ZZZ »"
   },
   "figure/F4-1": {
@@ -46626,6 +46629,7 @@
     ]
    ],
    "insolite": 0.002,
+   "horsStyleAuto": null,
    "horsStyle": "un AT-AT (Star Wars)"
   },
   "vegetation/H2-2": {
@@ -46762,6 +46766,7 @@
     ]
    ],
    "insolite": 0.026,
+   "horsStyleAuto": null,
    "horsStyle": "un char d'assaut, autre échelle"
   },
   "vegetation/F2-6": {
@@ -47258,6 +47263,7 @@
     ]
    ],
    "insolite": 0.044,
+   "horsStyleAuto": null,
    "horsStyle": "un avion de chasse, autre échelle"
   },
   "paysage/I2-2": {
@@ -47784,6 +47790,7 @@
     ]
    ],
    "insolite": 0.016,
+   "horsStyleAuto": null,
    "horsStyle": "une image d'anime"
   },
   "vegetation/G3-1": {
@@ -48146,6 +48153,7 @@
     ]
    ],
    "insolite": 0.004,
+   "horsStyleAuto": null,
    "horsStyle": "un moaï, autre échelle"
   },
   "vegetation/E3-6": {
@@ -49617,7 +49625,8 @@
      1675
     ]
    ],
-   "insolite": 0.001
+   "insolite": 0.001,
+   "horsStyleAuto": null
   },
   "divers/I4-3": {
    "fichier": "assets/divers/I4-3.png",
@@ -51193,6 +51202,7 @@
     ]
    ],
    "insolite": 0.025,
+   "horsStyleAuto": null,
    "horsStyle": "un logo « UB »"
   },
   "paysage/E5-1": {
@@ -51224,6 +51234,7 @@
     ]
    ],
    "insolite": 0.019,
+   "horsStyleAuto": null,
    "horsStyle": "un homme à dos de poule, autre échelle"
   },
   "pierre/J5-1": {
@@ -56748,6 +56759,7 @@
     ]
    ],
    "insolite": 0.014,
+   "horsStyleAuto": null,
    "horsStyle": "un monstre à tentacules"
   },
   "paysage/E7-1": {
@@ -57934,6 +57946,7 @@
     ]
    ],
    "insolite": 0.006,
+   "horsStyleAuto": null,
    "horsStyle": "une tornade, autre échelle"
   },
   "vegetation/E7-4": {
@@ -58220,6 +58233,7 @@
     ]
    ],
    "insolite": 0.013,
+   "horsStyleAuto": null,
    "horsStyle": "une photo d'église"
   },
   "divers/F8-2": {
@@ -58236,6 +58250,7 @@
     ]
    ],
    "insolite": 0.022,
+   "horsStyleAuto": null,
    "horsStyle": "une photo d'église"
   },
   "vegetation/E8-2": {
@@ -58432,6 +58447,7 @@
     ]
    ],
    "insolite": 0.037,
+   "horsStyleAuto": null,
    "horsStyle": "une voiture, autre échelle"
   },
   "paysage/G8-3": {

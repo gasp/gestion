@@ -1,5 +1,7 @@
 import { Camera } from './camera';
+import { el, setText } from './dom';
 import { MapData, type Asset, type Placement } from './donnees';
+import { Editor, type Host } from './edition';
 import './style.css';
 import { ZoneCanvases, type OffStyle } from './zones';
 
@@ -43,17 +45,6 @@ const PAN_KEYS: Record<string, [number, number]> = {
   KeyS: [0, 1],
 };
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
-function setText(node: HTMLElement, text: string): void {
-  if (node.textContent !== text) node.textContent = text;
-}
-
 const number = new Intl.NumberFormat('fr-FR');
 
 class Viewer {
@@ -72,6 +63,9 @@ class Viewer {
   private drag: { id: number; x: number; y: number; moved: boolean } | null = null;
   private wheel = 0;
   private hashTimer = 0;
+  private editor: Editor | null = null;
+  /** The map pixel clicked to select the asset, where the editor puts its tag. */
+  private pixel: [number, number] | null = null;
 
   private readonly where = el('div', 'where');
   private readonly tip = el('div', 'tip');
@@ -79,6 +73,8 @@ class Viewer {
   private readonly minimap = el('canvas', 'minimap');
   private readonly overview = new Image();
   private readonly offButtons = new Map<OffStyle, HTMLButtonElement>();
+  private readonly top = el('div', 'top');
+  private readonly options = el('div', 'row');
 
   constructor(
     root: HTMLElement,
@@ -95,6 +91,36 @@ class Viewer {
     this.resize();
     this.readHash();
     requestAnimationFrame(() => this.frame());
+    void Editor.open(this.host()).then((editor) => this.mountEditor(editor));
+  }
+
+  // --- Editor ------------------------------------------------------------------------------------
+
+  private host(): Host {
+    return {
+      data: this.data,
+      camera: this.camera,
+      zones: this.zones,
+      dpr: () => this.dpr,
+      refresh: () => this.refresh(),
+      showPanel: () => this.showPanel(),
+      selection: () => (this.selected ? { id: this.selected, occurrence: this.occurrence, pixel: this.pixel } : null),
+      select: (id, occurrence, centre) => this.select(id, occurrence, centre),
+      pointer: () => this.pointer,
+      setDrawing: (on) => {
+        this.canvas.classList.toggle('drawing', on);
+      },
+    };
+  }
+
+  /** Only `npm run carte` serves the editor's endpoints; a build stays a plain viewer. */
+  private mountEditor(editor: Editor | null): void {
+    if (!editor) return;
+    this.editor = editor;
+    this.options.insertBefore(editor.toggle, this.options.querySelector('.spacer'));
+    this.top.append(el('div', 'break'), editor.card);
+    this.showPanel();
+    this.refresh();
   }
 
   // --- Interface ---------------------------------------------------------------------------------
@@ -122,7 +148,7 @@ class Viewer {
     }
     off.append(group);
 
-    const options = el('div', 'row');
+    const options = this.options;
     const gridBox = el('label', 'check');
     const gridInput = el('input');
     gridInput.type = 'checkbox';
@@ -176,7 +202,7 @@ class Viewer {
     }
     tools.append(off, options, search, list, categories);
 
-    const top = el('div', 'top');
+    const top = this.top;
     top.append(head, tools);
     const bottom = el('div', 'bottom');
     const mini = el('div', 'card mini');
@@ -249,11 +275,14 @@ class Viewer {
       nav.append(previous, next);
       this.panel.append(nav);
     }
+    const tagging = this.editor?.panelSection(id);
+    if (tagging) this.panel.append(tagging);
   }
 
-  private select(id: string | null, occurrence = 0, centre = false): void {
+  private select(id: string | null, occurrence = 0, centre = false, pixel: [number, number] | null = null): void {
     this.selected = id;
     this.occurrence = occurrence;
+    this.pixel = pixel;
     if (id && centre) {
       const asset = this.data.assets[id]!;
       const [x, y] = asset.positions[occurrence]!;
@@ -293,10 +322,14 @@ class Viewer {
       const drag = this.drag;
       this.drag = null;
       if (drag && !drag.moved && e.button === 0) {
-        const p = this.pickAt(e.offsetX * this.dpr, e.offsetY * this.dpr);
-        this.select(p ? p[1] : null, p ? this.occurrenceOf(p) : 0);
+        const x = Math.floor(this.camera.mapX(e.offsetX * this.dpr));
+        const y = Math.floor(this.camera.mapY(e.offsetY * this.dpr));
+        if (this.editor?.click(x, y)) return;
+        const p = this.zones.pick(x, y);
+        this.select(p ? p[1] : null, p ? this.occurrenceOf(p) : 0, false, p ? [x, y] : null);
       }
     });
+    c.addEventListener('dblclick', () => this.editor?.finish());
     c.addEventListener('pointerleave', () => {
       this.pointer = null;
       this.refresh();
@@ -315,6 +348,10 @@ class Viewer {
     );
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return;
+      if (this.editor?.key(e)) {
+        e.preventDefault();
+        return;
+      }
       const pan = PAN_KEYS[e.code];
       if (pan) {
         e.preventDefault();
@@ -447,6 +484,8 @@ class Viewer {
         ctx.fillText(zone.zone, ox + zone.x * z + 6 * this.dpr, oy + zone.y * z + 16 * this.dpr);
       }
     }
+
+    this.editor?.draw(ctx, { ox, oy, z, x0, y0, x1, y1 });
 
     if (this.selected) {
       const asset = this.data.assets[this.selected]!;

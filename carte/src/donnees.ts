@@ -21,6 +21,8 @@ export interface Asset {
   exact?: boolean;
   /** Why the asset does not match the map's style. */
   horsStyle?: string;
+  /** Set when a point of horsstyle.json decided the flag: what the automatic flag said (null: nothing). */
+  horsStyleAuto?: string | null;
 }
 
 export interface ZoneInfo {
@@ -45,13 +47,16 @@ export interface MapInfo {
   zones: ZoneInfo[];
   placements: number;
   assets: number;
+  /** sha1 of the horsstyle.json the map was cut with. */
+  etiquettes?: string;
 }
 
 /** Placement number, asset id, x, y. A zone lists every placement that overlaps it. */
 export type Placement = [number, string, number, number];
 
 async function json<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+  // Revalidated each time: a rebuild rewrites these files under the same names.
+  const response = await fetch(path, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return (await response.json()) as T;
 }

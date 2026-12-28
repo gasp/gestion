@@ -12,6 +12,7 @@
     "test": "vitest run",
     "carte": "vite carte",
     "carte:build": "vite build carte",
+    "carte:reconstruire": "cd carte/tools && ${CARTE_PYTHON:-../.venv/bin/python} decompose.py && ${CARTE_PYTHON:-../.venv/bin/python} verify.py",
     "atelier": "vite atelier",
     "atelier:build": "vite build atelier"
   },

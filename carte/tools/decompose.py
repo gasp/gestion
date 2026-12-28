@@ -110,9 +110,12 @@ def game_name(rel: str) -> str:
 class Cut:
     """The map split into placements: `owner` holds, for each pixel, the placement that draws it."""
 
-    def __init__(self, idx: np.ndarray, region: np.ndarray):
+    def __init__(self, idx: np.ndarray, region: np.ndarray, flags: bytes):
         self.idx = idx
         self.region = region
+        # horsstyle.json, read once so that a run never mixes two versions; carte.json records which.
+        self.flags = json.loads(flags)
+        self.flags_version = hashlib.sha1(flags).hexdigest()
         self.fg = region & (idx != GRASS) & (idx != 0)
         self.owner = np.zeros(idx.shape, np.int32)
         self.meta: list[dict] = []
@@ -300,9 +303,8 @@ def hand_cut(cut: Cut) -> None:
     area, a variant of a game sprite, the landscape they touch). They leave the wall whole unless
     they are painted over it (`surLeRempart`), and keep only their own colours when they fly over
     a wood (`couleurs`)."""
-    conf = json.loads((TOOLS / 'horsstyle.json').read_text())
     wall_band = wall_mask(cut)
-    for f in conf['decouper']:
+    for f in cut.flags['decouper']:
         area = np.zeros(cut.idx.shape, bool)
         for x0, y0, x1, y1 in f.get('boites', []):
             area[y0:y1, x0:x1] = True
@@ -315,7 +317,7 @@ def hand_cut(cut: Cut) -> None:
         if 'couleurs' in f:
             area &= np.isin(cut.idx, f['couleurs'])
         cut.add(area & cut.free(), categorie='figure', nom=f['nom'], titre=f['note'], horsStyle=f['note'])
-    print(f"  {len(conf['decouper'])} drawings cut out by hand")
+    print(f"  {len(cut.flags['decouper'])} drawings cut out by hand")
 
 
 def figures(cut: Cut) -> None:
@@ -425,7 +427,6 @@ def write_outputs(cut: Cut) -> None:
     for d in ('assets', 'zones'):
         shutil.rmtree(PUBLIC / d, ignore_errors=True)
     (PUBLIC / 'zones').mkdir(parents=True)
-    flags = json.loads((TOOLS / 'horsstyle.json').read_text())
     slices = ndi.find_objects(owner)
     assets: dict[str, dict] = {}
     by_key: dict[bytes, str] = {}
@@ -481,7 +482,7 @@ def write_outputs(cut: Cut) -> None:
         assets[aid]['positions'].append([int(x), int(y)])
         placements.append((n, aid, int(x), int(y), int(w), int(h)))
 
-    flag_assets(assets, placements, owner, flags)
+    flag_assets(assets, placements, owner, cut.flags)
     ground(cut, assets, placements)
     zones = write_zones(assets, placements)
     write_json(PUBLIC / 'catalogue.json', {'assets': assets})
@@ -497,11 +498,14 @@ def write_outputs(cut: Cut) -> None:
         'zone': ZONE, 'apercu': {'fichier': 'apercu.png', 'echelle': OVERVIEW},
         'calques': LAYERS, 'categories': counts, 'zones': zones,
         'placements': len(placements), 'assets': len(assets),
+        'etiquettes': cut.flags_version,
     })
     print(f'{len(assets)} assets, {len(placements)} placements, {len(zones)} zones')
 
 
 def flag_assets(assets: dict, placements: list, owner: np.ndarray, flags: dict) -> None:
+    """The automatic flag, then the points of horsstyle.json. An asset a point decides keeps what the
+    automatic flag said in `horsStyleAuto` (null: nothing), so that the editor can take the point back."""
     for a in assets.values():
         if 'horsStyle' not in a and a['categorie'] not in NEVER_ODD and a['insolite'] >= ODD and a['pixels'] >= 30:
             a['horsStyle'] = ODD_NOTE
@@ -509,13 +513,17 @@ def flag_assets(assets: dict, placements: list, owner: np.ndarray, flags: dict) 
     for key in ('signaler', 'garder'):
         for f in flags[key]:
             x, y = f['point']
-            aid = number_to_asset.get(int(owner[y, x]))
+            inside = 0 <= y < owner.shape[0] and 0 <= x < owner.shape[1]
+            aid = number_to_asset.get(int(owner[y, x])) if inside else None
             if aid is None:
                 print(f"  horsstyle.json: nothing at {x},{y} ({f['note']})")
-            elif key == 'signaler':
-                assets[aid]['horsStyle'] = f['note']
+                continue
+            a = assets[aid]
+            a.setdefault('horsStyleAuto', a.get('horsStyle'))
+            if key == 'signaler':
+                a['horsStyle'] = f['note']
             else:
-                assets[aid].pop('horsStyle', None)
+                a.pop('horsStyle', None)
 
 
 def ground(cut: Cut, assets: dict, placements: list) -> None:
@@ -575,7 +583,7 @@ def write_zones(assets: dict, placements: list) -> list[dict]:
 def main() -> None:
     idx = source_index()
     region = np.load(CACHE / 'region.npy')
-    cut = Cut(idx, region)
+    cut = Cut(idx, region, (TOOLS / 'horsstyle.json').read_bytes())
     print(f'{int(cut.fg.sum())} painted pixels inside the wall')
     for step in (hand_cut, specials, game_sprites, wall, roads, water, passengers, figures, objects, specks):
         print(step.__name__)
