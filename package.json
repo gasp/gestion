@@ -9,7 +9,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "carte": "vite carte",
+    "carte:build": "vite build carte",
+    "atelier": "vite atelier",
+    "atelier:build": "vite build atelier"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

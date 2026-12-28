@@ -40,6 +40,7 @@ npm test           # les tests de la simulation
 npm run typecheck
 npm run build      # le site statique, dans dist/
 npm run preview    # sert dist/
+npm run atelier    # l'atelier du concepteur : arbre des techniques et événements
 ```
 
 Quelques paramètres d'URL aident à travailler : `?seed=7` choisit la carte, `?demo=300`
@@ -68,10 +69,13 @@ TypeScript, sans dépendance à l'exécution. Vite construit, Vitest teste.
 
 Où changer quoi :
 
+- le concept, le plaisir visé, la boucle de jeu et les idées en cours : [`docs/game-design.md`](docs/game-design.md) ;
 - les chiffres de l'économie : `src/game/balance.ts` ;
 - les bâtiments (coût, places, portée, sprites, emprise) : `src/game/defs.ts` ;
 - le paysage : `src/game/scenery.ts`, et la composition de la carte dans `src/game/worldgen.ts` ;
-- le déroulé des objectifs : `src/game/objectives.ts`.
+- le déroulé des objectifs : `src/game/objectives.ts` ;
+- l'arbre des techniques et les événements à venir : dans l'atelier ([`atelier/`](atelier/README.md)),
+  qui les enregistre dans `atelier/public/arbre.json`. Le jeu ne le lit pas encore.
 
 Après un changement d'équilibre, `npm test` rejoue six parties complètes et vérifie qu'elles
 se gagnent sans famine, ni trop vite ni trop lentement.
